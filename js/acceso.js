@@ -482,8 +482,9 @@ export function vistaAcceso({ hayAcceso, crearAcceso, cerrar }) {
 
   const nombres = Object.keys(ORIGENES);
   const celulares = Object.keys(CELULARES);
+  const grupos = [grupo('En tu computadora', nombres.filter((n) => !celulares.includes(n))), grupo('En tu celular', celulares)]; // primero el equipo que se está usando
   const vista = [
-    caja('acd-equipos', grupo('En tu computadora', nombres.filter((n) => !celulares.includes(n))), grupo('En tu celular', celulares), crear('p', { class: 'acd-nota' }, crear('strong', {}, 'Ojo: '), EN_ARCHIVO ? 'tus cuentas viven en el navegador con el que abres el archivo.' : 'cada navegador guarda sus propias cuentas. Créalo donde ya las tienes.')),
+    caja('acd-equipos', EN_CELULAR ? grupos.reverse() : grupos, crear('p', { class: 'acd-nota' }, crear('strong', {}, 'Ojo: '), EN_ARCHIVO ? 'tus cuentas viven en el navegador con el que abres el archivo.' : 'cada navegador guarda sus propias cuentas. Créalo donde ya las tienes.')),
     zona
   ];
   elegir(actual);

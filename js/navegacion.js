@@ -87,9 +87,11 @@ export function crearNavegacion({ mostrar, activa, cerrarEncima, puedeIr, alInic
       cerrar();
       abrir(ruta);
     },
-    // Regresa a la última ruta que cumpla la condición
-    volverA(condicion) {
-      irA(Math.max(0, rutas.slice(0, pos).findLastIndex(condicion)));
+    // Regresa a la última ruta que cumpla la condición. Si no hay, abre siNo o va al inicio.
+    volverA(condicion, siNo) {
+      const i = rutas.slice(0, pos).findLastIndex(condicion);
+      if (i < 0 && siNo) abrir(siNo);
+      else irA(Math.max(0, i));
     }
   };
 }

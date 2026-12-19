@@ -9,6 +9,7 @@ import { ORIGENES, vistaAcceso } from './acceso.js';
 export const ACTUALIZADA = '18 de diciembre de 2026';
 
 export const NOVEDADES = [
+  ['18 dic 2026', 'Mejor en el celular: Ajustes con menú grande, botones más fáciles de tocar y sin acercarse al escribir.'],
   ['18 dic 2026', 'Carga más rápido y se actualiza sola: ya no hace falta recargar.'],
   ['18 dic 2026', 'Agregar un usuario ya no te saca de tu sesión, y puedes regresar si lo tocaste por error.'],
   ['18 dic 2026', 'Tu contraseña maestra puede ser la que quieras, sin mínimo de letras.'],

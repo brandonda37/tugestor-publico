@@ -1,0 +1,236 @@
+/* Celular: se carga al final para ajustar lo anterior */
+
+/* Con menos de 16 px el iPhone acerca la pantalla al tocar un campo */
+@media (max-width: 820px), (pointer: coarse) {
+  .ui .ui-entrada {
+    font-size: max(16px, 1em) !important;
+  }
+}
+
+/* ---------- Ajustes: primero el menú, después el tema a toda la pantalla ---------- */
+@media (max-width: 820px) {
+  .aju[data-vista="menu"] .aju-main section,
+  .aju[data-vista="panel"] nav > :not(.nav-head) {
+    display: none;
+  }
+
+  .aju[data-vista="panel"] {
+    gap: 0.75rem;
+  }
+
+  .aju .nav-links {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem;
+  }
+
+  .aju .nav-links :is(a, .nav-ayuda) {
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 6.4rem;
+    border-radius: 1.1rem;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .aju[data-vista="menu"] {
+    padding-bottom: 1rem;
+  }
+
+  .aju[data-vista="menu"] .nav-links a[aria-current] {
+    border-color: var(--canvas-border);
+    background: var(--canvas-surface);
+    font-weight: 600;
+  }
+
+  .aju .nav-links .ficha {
+    width: 2.9rem;
+    height: 2.9rem;
+  }
+
+  .aju .nav-links .ficha svg {
+    width: 1.6rem;
+    height: 1.6rem;
+  }
+
+  .aju .nav-links .nav-respaldos {
+    min-height: 3.9rem;
+  }
+
+  .aju .nav-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.65rem;
+  }
+
+  .aju .nav-btn {
+    justify-content: center;
+    width: 100%;
+    min-height: 3rem;
+    padding-inline: 0.5rem;
+  }
+}
+
+@media (max-width: 820px) and (max-height: 760px) {
+  .aju .nav-links :is(a, .nav-ayuda) {
+    gap: 0.3rem;
+    min-height: 5.1rem;
+    padding-block: 0.4rem;
+  }
+
+  .aju .nav-links .ficha {
+    width: 2.3rem;
+    height: 2.3rem;
+  }
+
+  .aju .nav-links .nav-respaldos {
+    min-height: 3.2rem;
+  }
+}
+
+@media (max-width: 560px) {
+  /* ---------- Tarjetas de cuentas: botones cómodos para el dedo ---------- */
+  .vc-acciones button,
+  .ui .vc-star {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  .vc-copiar {
+    min-height: 2.6rem;
+  }
+
+  .vc-copiar.es-ver {
+    flex-basis: 2.6rem;
+  }
+
+  .membresia-plazos button {
+    min-height: 2.3rem;
+  }
+
+  /* ---------- Elegir logotipo ---------- */
+  .modal-elegir .modal-head .ui-icono {
+    flex: none;
+  }
+
+  .modal-elegir .cat-lista {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 0.25rem;
+  }
+
+  .modal-elegir .servicio {
+    min-height: 5.8rem;
+  }
+
+  /* ---------- Ayuda: la ✕ siempre arriba a la derecha ---------- */
+  .ayuda-cabeza h2 {
+    flex: 1 1 0;
+    min-width: 0;
+    font-size: 1.25rem;
+    line-height: 1.2;
+  }
+
+  /* ---------- Importar: cada cuenta es un renglón, sin tabla ancha ---------- */
+  #csvStepEdit:has(#csvPreview:not([hidden])) > :is(.csv-caminos, .ui-campo) {
+    display: none;
+  }
+
+  .csv-table-wrap {
+    max-height: none;
+  }
+
+  .csv-table thead,
+  .csv-table td:is(:nth-child(4), :nth-child(8), :empty) {
+    display: none;
+  }
+
+  .csv-table,
+  .csv-table tbody {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .csv-table tr {
+    display: grid;
+    grid-template-columns: 2.4rem minmax(0, 1fr);
+    padding: 0.6rem 0.5rem;
+    border-bottom: 1px solid var(--canvas-border);
+  }
+
+  .csv-table tr:last-child {
+    border-bottom: 0;
+  }
+
+  .csv-table td {
+    grid-column: 2;
+    min-width: 0;
+    padding: 0.05rem 0;
+    border: 0;
+    color: var(--canvas-text-muted);
+    overflow-wrap: anywhere;
+  }
+
+  .csv-table td:first-child {
+    grid-row: 1 / span 6;
+    grid-column: 1;
+  }
+
+  .csv-table td:first-child input {
+    width: 1.3rem;
+    height: 1.3rem;
+  }
+
+  .csv-table td:nth-child(2) {
+    color: var(--canvas-text);
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
+
+  #csvModal .modal-card {
+    max-height: calc(100dvh - 1.5rem);
+    padding: 1rem 1rem 0;
+  }
+
+  #csvStepEdit .modal-footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    padding-block: 0.6rem 0.9rem;
+    background: var(--canvas-surface);
+  }
+
+  #csvStepEdit .modal-footer .ui-boton {
+    flex: 1 1 auto;
+  }
+
+  #csvStepDone {
+    padding-bottom: 1rem;
+  }
+}
+
+/* ---------- Crear cuenta en pantallas bajas: cabe sin deslizar ---------- */
+@media (max-width: 640px) and (max-height: 760px) {
+  .acc-portada[data-pantalla="crear"] .acc-marca {
+    display: none;
+  }
+
+  .acc-portada[data-pantalla="crear"] .acc-caja {
+    padding-top: 0.75rem;
+  }
+
+  .acc-portada form[data-vista="crear"] {
+    gap: 0.4rem;
+  }
+
+  .acc-portada form[data-vista="crear"] .ui-campo {
+    gap: 0.2rem;
+  }
+
+  .acc-portada form[data-vista="crear"] .ui-entrada {
+    min-height: 2.6rem;
+  }
+
+  .acc-portada form[data-vista="crear"] .ui-nota {
+    line-height: 1.25;
+  }
+}

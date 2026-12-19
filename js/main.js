@@ -384,7 +384,14 @@ async function goFromHelp(destino) {
   else if ($('appView').hidden || (await settingsCtrl.leave())) openHome();
 }
 
+// En el celular, Ajustes abre un menú y cada tema ocupa la pantalla
+const esCelular = () => matchMedia('(max-width: 820px)').matches;
+
 async function closeSettings() {
+  if (esCelular() && $('appView').dataset.vista === 'panel') {
+    nav.volverA((r) => r.pantalla === 'appView' && !r.panel, { pantalla: 'appView' });
+    return;
+  }
   if (await settingsCtrl.leave()) nav.volverA((r) => r.pantalla !== 'appView');
 }
 
@@ -593,7 +600,7 @@ async function init() {
     lockVault('Bóveda bloqueada.');
     playLockAnimation();
   });
-  $('btnTopSettings').addEventListener('click', () => openSettings('sec-perfil'));
+  $('btnTopSettings').addEventListener('click', () => openSettings(esCelular() ? undefined : 'sec-perfil'));
   $('lockFx').addEventListener('animationend', (e) => {
     if (e.target === $('lockFx')) $('lockFx').hidden = true;
   });

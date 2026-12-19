@@ -210,8 +210,10 @@ export function initSettingsController({
     $('cpIgual').classList.toggle('es-falta', !nueva || nueva !== $('cpConfirm').value);
   }
 
-  // Muestra un solo tema de ajustes a la vez.
-  function showPanel(id = 'sec-perfil') {
+  // Muestra un solo tema de ajustes a la vez. Sin tema: en el celular se ve solo el menú.
+  function showPanel(panel) {
+    const id = panel || 'sec-perfil';
+    $('appView').dataset.vista = panel ? 'panel' : 'menu';
     secciones.forEach((sec) => {
       sec.hidden = sec.id !== id;
     });
