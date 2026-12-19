@@ -2,7 +2,7 @@
 // Solo archivos de la app: nunca datos ni claves.
 // CACHE_NAME y las listas las escribe herramientas/empaquetar.mjs. Si cambias un archivo a mano,
 // cambia también CACHE_NAME: es lo que avisa a los navegadores que hay una versión nueva.
-const CACHE_NAME = 'boveda-local-b608161a3d';
+const CACHE_NAME = 'boveda-local-8f7d241964';
 const NUCLEO = [
   './',
   './assets/avatares/abuela.svg',
