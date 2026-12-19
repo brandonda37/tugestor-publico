@@ -6,6 +6,18 @@ Gestor de contraseñas que funciona por completo en el navegador. Sin servidor, 
 - **Datos:** se guardan cifrados en el navegador de cada persona (`IndexedDB`). Nunca salen de ahí ni pasan por el hosting.
 - **Sin Internet:** después de la primera visita abre sin conexión y se puede instalar como app.
 
+## Úsalo ya
+
+Abre **https://tugestor.vercel.app** en tu computadora o celular y crea tu cuenta. No hay que instalar nada.
+
+- Cada persona ve solo sus cuentas. Se quedan en el navegador donde las creaste: nadie más las recibe, ni quien publicó la web.
+- Si olvidas tu contraseña maestra, no se puede recuperar.
+- Descarga tu copia de vez en cuando en **Ajustes → Respaldos**. Si borras los datos del navegador, es la única forma de recuperar tus cuentas.
+
+## Tener tu propia copia
+
+En GitHub toca **Fork** y publícalo en Vercel con los pasos de abajo. Abrir `index.html` con doble clic no funciona: necesita una dirección web.
+
 ## Subirlo a GitHub
 
 La página de GitHub solo acepta 100 archivos por carga y este proyecto tiene más. Lo más fácil es **GitHub Desktop** (https://desktop.github.com):
