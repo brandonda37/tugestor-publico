@@ -1,0 +1,987 @@
+.acc {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  min-height: 100vh;
+  padding: 1.25rem;
+  background:
+    radial-gradient(45% 55% at 15% 10%, rgba(139, 0, 255, 0.25), transparent),
+    radial-gradient(50% 60% at 90% 95%, rgba(90, 62, 160, 0.25), transparent),
+    var(--canvas-bg);
+}
+
+@supports (color: color-mix(in srgb, red, transparent)) {
+  .acc {
+    background:
+      radial-gradient(45% 55% at 15% 10%, color-mix(in srgb, var(--canvas-accent) 32%, transparent), transparent),
+      radial-gradient(50% 60% at 90% 95%, color-mix(in srgb, #6344B0 30%, transparent), transparent),
+      var(--canvas-bg);
+  }
+}
+
+@supports (color: oklch(from #ff4d00 0.5 c h)) {
+  .acc {
+    background:
+      radial-gradient(45% 55% at 15% 10%, color-mix(in srgb, var(--canvas-accent) 34%, transparent), transparent),
+      radial-gradient(50% 60% at 90% 95%, color-mix(in srgb, oklch(from var(--canvas-accent) 0.5 c calc(h - 62)) 40%, transparent), transparent),
+      var(--canvas-bg);
+  }
+}
+
+.acc-carta {
+  width: min(100%, 25rem);
+  overflow: hidden;
+  border: 1px solid var(--canvas-border);
+  border-radius: calc(var(--canvas-radius) * 1.8);
+  background: var(--canvas-surface);
+  box-shadow: 0 40px 80px -40px rgba(0, 0, 0, 0.55);
+  transition: height 450ms var(--suave);
+}
+
+.acc-caja > * {
+  display: grid;
+  gap: 1.1rem;
+  padding: clamp(1.4rem, 5vw, 2.25rem);
+  animation: acc-entra 450ms var(--suave);
+}
+
+@keyframes acc-entra {
+  from {
+    opacity: 0;
+    transform: translateX(1.5rem);
+  }
+}
+
+.acc h1 {
+  font-size: 2rem;
+  outline: none;
+}
+
+.acc .ui-entrada {
+  background: var(--canvas-bg);
+}
+
+.acc-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+
+.acc-enlace {
+  min-height: 2.5rem;
+  padding: 0;
+  text-decoration: underline;
+  text-decoration-color: var(--canvas-accent);
+  text-underline-offset: 0.3em;
+  font-size: 0.92rem;
+}
+
+.acc-danger-link {
+  text-decoration-color: var(--fallo);
+  color: var(--fallo);
+}
+
+.acc-pie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 0.6rem;
+  font-size: 0.95rem;
+}
+
+.acc-alert {
+  padding: 0.65rem 0.85rem;
+  border-radius: calc(var(--canvas-radius) * 0.75);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  background: rgba(245, 158, 11, 0.12);
+  color: var(--canvas-text);
+  font-size: 0.88rem;
+}
+
+.acc-alert.is-error {
+  border-color: rgba(240, 58, 71, 0.5);
+  background: rgba(240, 58, 71, 0.12);
+  color: var(--fallo);
+}
+
+.acc-picker-label {
+  margin-bottom: 0.45rem;
+  font-size: 0.85rem;
+}
+
+.profile-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.profile-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.65rem 0.35rem 0.35rem;
+  border: 1px solid var(--canvas-border);
+  border-radius: 999px;
+  background: var(--canvas-bg);
+  font-size: 0.86rem;
+  transition: border-color 180ms, background 180ms;
+}
+
+.profile-chip .arte {
+  width: 1.55rem;
+  height: 1.55rem;
+  border-radius: 50%;
+}
+
+.profile-chip.is-active {
+  border-color: var(--canvas-accent);
+  background: rgba(139, 0, 255, 0.12);
+  font-weight: 600;
+}
+
+.attempts-box {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--canvas-border);
+  border-radius: calc(var(--canvas-radius) * 0.75);
+  background: var(--canvas-bg);
+}
+
+.attempts-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.83rem;
+  font-weight: 600;
+}
+
+.attempts-dots {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 0.25rem;
+}
+
+.attempts-dots i {
+  display: block;
+  height: 0.35rem;
+  border-radius: 999px;
+  background: var(--canvas-accent);
+  transition: background 200ms;
+}
+
+.attempts-dots i.is-used {
+  background: var(--canvas-border);
+}
+
+.attempts-box.is-danger .attempts-top > span:first-child {
+  color: var(--fallo);
+}
+
+.attempts-box.is-danger .attempts-dots i:not(.is-used) {
+  background: var(--fallo);
+}
+
+.lock-countdown {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 1rem;
+  border: 1px solid rgba(240, 58, 71, 0.45);
+  border-radius: var(--canvas-radius);
+  background: rgba(240, 58, 71, 0.08);
+}
+
+.lock-countdown span:first-child {
+  font-size: 2.6rem;
+  font-weight: 750;
+  font-family: var(--mono);
+  color: var(--fallo);
+}
+
+.avatar-picker-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.avatar-swatch {
+  width: 2.15rem;
+  height: 2.15rem;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 150ms, border-color 150ms;
+}
+
+.avatar-swatch .arte {
+  width: 100%;
+  height: 100%;
+}
+
+.avatar-swatch:hover {
+  transform: scale(1.06);
+}
+
+.avatar-swatch.is-active {
+  border-color: var(--canvas-accent);
+  box-shadow: 0 0 0 2px var(--canvas-surface);
+}
+
+/* =========================================================
+   Portada TuGestor: siempre oscura, sin depender del tema ni del acento elegidos
+   ========================================================= */
+.acc {
+  color-scheme: dark;
+  --canvas-accent: #8B00FF;
+  --canvas-bg: #080711;
+  --canvas-surface: #11101D;
+  --canvas-border: rgba(185, 138, 255, 0.28);
+  --canvas-text: #FFFFFF;
+  --canvas-text-muted: #BFC3D1;
+  --acento-texto: #B98AFF;
+  --sobre-acento: #FFFFFF;
+  --lavanda: #B98AFF;
+  --fallo: #FF8A94;
+  background: #080711 url("../assets/portada/fondo.webp") center / cover no-repeat;
+}
+
+.acc :focus-visible {
+  outline-color: var(--lavanda);
+}
+
+.acc-portada {
+  --mx: 0;
+  --my: 0;
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  gap: clamp(0.5rem, 2vh, 1.5rem);
+  padding: clamp(0.6rem, 2.2vh, 1.75rem) clamp(1rem, 2.5vw, 3rem);
+  overflow: hidden;
+}
+
+.acc-escena {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 25rem) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(0.5rem, 2vw, 2.5rem);
+  width: 100%;
+  max-width: 100rem;
+}
+
+.acc-portada[data-pantalla="crear"] .acc-escena {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 36rem) minmax(0, 1fr);
+}
+
+.acc-centro {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+}
+
+.acc-centro .acc-carta {
+  width: 100%;
+  border-color: rgba(185, 138, 255, 0.42);
+  border-radius: 1.75rem;
+  background: linear-gradient(160deg, rgba(30, 24, 52, 0.72), rgba(8, 7, 17, 0.82) 45%, rgba(24, 10, 46, 0.76));
+  -webkit-backdrop-filter: blur(18px) saturate(1.3);
+  backdrop-filter: blur(18px) saturate(1.3);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 0 2rem rgba(139, 0, 255, 0.1),
+    0 0 0 1px rgba(139, 0, 255, 0.22),
+    0 0 2.6rem rgba(139, 0, 255, 0.42),
+    0 0 7rem rgba(101, 0, 217, 0.32),
+    0 2.5rem 4rem -1.5rem rgba(0, 0, 0, 0.8);
+}
+
+.acc-centro .acc-caja > * {
+  gap: clamp(0.6rem, 1.7vh, 1rem);
+  padding: 0 clamp(1.25rem, 5vw, 2.1rem) clamp(1rem, 2.4vh, 1.6rem);
+}
+
+/* Marca */
+.acc-caja > .acc-marca {
+  justify-items: center;
+  gap: 0;
+  padding-top: clamp(0.5rem, 1.8vh, 1.1rem);
+  padding-bottom: clamp(0.5rem, 1.5vh, 0.9rem);
+  text-align: center;
+  animation: none;
+}
+
+.acc-marca img {
+  width: clamp(4rem, 13vh, 7rem);
+  height: auto;
+  filter: drop-shadow(0 0 1.1rem rgba(139, 0, 255, 0.65));
+}
+
+.acc-nombre {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.acc-nombre strong {
+  font-size: clamp(1.7rem, 4.6vh, 2.35rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+.acc-nombre strong span {
+  background: linear-gradient(180deg, #E2CCFF, #B98AFF 45%, #9A35FF);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.acc-nombre small {
+  padding-left: 0.42em;
+  color: #BFC3D1;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+}
+
+.acc-portada h1 {
+  font-size: clamp(1.3rem, 3.4vh, 1.6rem);
+  text-align: center;
+}
+
+/* En las demás vistas la marca va en una línea: deja sitio al formulario */
+.acc-portada:not([data-pantalla="entrar"]) .acc-marca {
+  grid-template-columns: auto auto;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  text-align: left;
+}
+
+.acc-portada:not([data-pantalla="entrar"]) .acc-marca img {
+  width: 3.6rem;
+}
+
+.acc-portada:not([data-pantalla="entrar"]) .acc-nombre strong {
+  font-size: 1.45rem;
+}
+
+.acc-portada:not([data-pantalla="entrar"]) .acc-nombre small {
+  padding-left: 0;
+  font-size: 0.58rem;
+  letter-spacing: 0.24em;
+}
+
+/* Campos */
+.acc-portada .ui-entrada {
+  min-height: 2.9rem;
+  border-color: rgba(185, 138, 255, 0.42);
+  border-radius: 0.9rem;
+  background: rgba(8, 7, 17, 0.72);
+  transition: border-color 180ms, box-shadow 180ms;
+}
+
+.acc-portada .ui-entrada:hover {
+  border-color: rgba(185, 138, 255, 0.7);
+}
+
+.acc-portada .ui-entrada:focus-visible {
+  border-color: var(--lavanda);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(139, 0, 255, 0.45), 0 0 1.4rem rgba(139, 0, 255, 0.4);
+}
+
+.acc-portada .ui-entrada[aria-invalid="true"] {
+  border-color: var(--fallo);
+}
+
+.acc-portada .ui-entrada:-webkit-autofill {
+  -webkit-text-fill-color: #FFFFFF;
+  box-shadow: inset 0 0 0 4rem #160F28;
+}
+
+.campo-con-icono {
+  position: relative;
+  display: block;
+}
+
+.campo-con-icono .ui-entrada {
+  padding-left: 2.8rem;
+}
+
+.campo-con-icono.con-ojo .ui-entrada {
+  padding-right: 3.1rem;
+}
+
+.campo-icono {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 0.95rem;
+  color: var(--lavanda);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.campo-con-icono .ui-icono {
+  position: absolute;
+  top: 50%;
+  right: 0.2rem;
+  color: #BFC3D1;
+  transform: translateY(-50%);
+}
+
+.campo-con-icono .ui-icono:active:not(:disabled) {
+  transform: translateY(-50%) scale(0.94);
+}
+
+/* Al crear la cuenta, el ojo también va dentro del campo */
+.acc-portada .input-with-btn .ui-entrada {
+  padding-right: 3.1rem;
+}
+
+.acc-portada .input-with-btn .ui-icono {
+  position: absolute;
+  right: 0.2rem;
+  color: #BFC3D1;
+}
+
+.acc-pie {
+  position: relative;
+  z-index: 1;
+}
+
+.ojo-raya {
+  stroke-dasharray: 23;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 220ms var(--suave);
+}
+
+[aria-pressed="true"] > svg > .ojo-raya {
+  stroke-dashoffset: 23;
+}
+
+/* Botones */
+.acc-portada .ui-boton[type="submit"]:not(.btn-danger-solid) {
+  min-height: 3rem;
+  border-color: rgba(226, 204, 255, 0.4);
+  border-radius: 0.9rem;
+  background: linear-gradient(180deg, #A033FF, #8B00FF 45%, #6500D9);
+  font-size: 1.05rem;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 0 1.6rem rgba(139, 0, 255, 0.5);
+  transition: box-shadow 200ms, transform 180ms var(--suave), opacity 180ms;
+}
+
+.acc-portada .ui-boton[type="submit"]:not(.btn-danger-solid):hover:not(:disabled) {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 0 2.6rem rgba(139, 0, 255, 0.8);
+}
+
+.acc-portada .ui-boton[type="submit"]:disabled {
+  opacity: 0.7;
+}
+
+.acc-portada .acc-enlace {
+  min-height: 2.2rem;
+  color: #DCC6FF;
+  text-decoration-color: rgba(185, 138, 255, 0.6);
+}
+
+.acc-portada .acc-enlace:hover {
+  color: #FFFFFF;
+}
+
+.acc-portada .acc-danger-link {
+  color: var(--fallo);
+  text-decoration-color: var(--fallo);
+}
+
+/* Crear cuenta en dos columnas para que quepa sin desplazarse */
+@media (min-width: 641px) {
+  .acc-portada form[data-vista="crear"] {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+
+  .acc-portada form[data-vista="crear"] > :is(h1, .ui-boton, .ui-campo:nth-of-type(5)) {
+    grid-column: 1 / -1;
+  }
+
+  /* Al agregar un usuario van juntos: regresar y crear */
+  .acc-portada form[data-vista="crear"] > #btnCreateBack:not([hidden]),
+  .acc-portada form[data-vista="crear"] > #btnCreateBack:not([hidden]) + .ui-boton {
+    grid-column: auto;
+    align-self: stretch;
+  }
+}
+
+/* Decoración */
+.acc-candado,
+.acc-servicios {
+  position: relative;
+  justify-self: center;
+  pointer-events: none;
+}
+
+.acc-candado {
+  width: min(118%, 78vh, 46rem);
+  margin-inline: -9%;
+  transform: translate(calc(var(--mx) * -22px), calc(var(--my) * -16px));
+  transition: transform 500ms var(--suave);
+}
+
+.candado-pieza {
+  position: relative;
+  display: block;
+  animation: acc-flota 7s ease-in-out infinite alternate;
+}
+
+.acc-servicios {
+  width: min(100%, 66vh, 37rem);
+  aspect-ratio: 1 / 1.08;
+  transform: translate(calc(var(--mx) * 26px), calc(var(--my) * 18px));
+  transition: transform 500ms var(--suave);
+}
+
+.acc-logo {
+  position: absolute;
+  width: 33%;
+}
+
+.acc-logo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 1rem 1rem rgba(0, 0, 0, 0.55));
+  animation: acc-flota 5.5s ease-in-out infinite alternate;
+}
+
+.acc-logo-google { top: 1%; left: 4%; width: 36%; }
+.acc-logo-amazon { top: 7%; left: 41%; width: 29%; }
+.acc-logo-microsoft { top: 0; left: 71%; width: 28%; }
+.acc-logo-youtube { top: 30%; left: 20%; width: 37%; }
+.acc-logo-tiktok { top: 34%; left: 60%; width: 33%; }
+.acc-logo-instagram { top: 60%; left: 0; width: 32%; }
+.acc-logo-gmail { top: 62%; left: 34%; width: 34%; }
+.acc-logo-dropbox { top: 64%; left: 71%; width: 28%; }
+.acc-logo-paypal { top: 34%; left: -6%; width: 25%; }
+
+.acc-logo:nth-child(2n) img { animation-duration: 6.8s; animation-delay: -2.4s; }
+.acc-logo:nth-child(3n) img { animation-duration: 7.6s; animation-delay: -4.1s; }
+
+@keyframes acc-flota {
+  from { transform: translateY(-1.6%); }
+  to { transform: translateY(2.2%); }
+}
+
+/* Indicadores inferiores */
+.acc-ventajas {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+}
+
+.acc-ventajas li {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.35rem clamp(1rem, 2.4vw, 2.2rem);
+  color: #E7E3F2;
+  font-size: 0.95rem;
+  text-shadow: 0 0 0.6rem #080711, 0 0 0.3rem #080711;
+}
+
+.acc-ventajas li + li {
+  border-left: 1px solid rgba(185, 138, 255, 0.45);
+}
+
+.acc-ventajas svg {
+  width: 1.6rem;
+  height: 1.6rem;
+  color: var(--lavanda);
+  filter: drop-shadow(0 0 0.5rem rgba(139, 0, 255, 0.9));
+}
+
+/* Tabletas: la decoración queda detrás, asomando a los lados */
+@media (max-width: 1000px) {
+  .acc-escena,
+  .acc-portada[data-pantalla="crear"] .acc-escena {
+    grid-template-columns: minmax(0, 25rem);
+    justify-content: center;
+  }
+
+  .acc-portada[data-pantalla="crear"] .acc-escena {
+    grid-template-columns: minmax(0, 36rem);
+  }
+
+  .acc-candado,
+  .acc-servicios {
+    position: absolute;
+    z-index: 0;
+    margin: 0;
+    opacity: 0.6;
+  }
+
+  .acc-candado {
+    bottom: 3%;
+    left: -11rem;
+    width: 27rem;
+  }
+
+  .acc-servicios {
+    top: 3%;
+    right: -9rem;
+    width: 22rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .acc-candado,
+  .acc-servicios {
+    display: none;
+  }
+
+  .acc-ventajas li {
+    flex: 1;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.2rem 0.5rem;
+    font-size: 0.74rem;
+    line-height: 1.25;
+    text-align: center;
+  }
+
+  .acc-ventajas svg {
+    width: 1.3rem;
+    height: 1.3rem;
+  }
+}
+
+/* Ventanas bajas: primero el formulario */
+@media (max-height: 640px) {
+  .acc-ventajas {
+    display: none;
+  }
+
+  .acc-portada[data-pantalla="entrar"] .acc-marca {
+    grid-template-columns: auto auto;
+    align-items: center;
+    justify-content: center;
+    gap: 0.7rem;
+    text-align: left;
+  }
+
+  .acc-portada .acc-marca img {
+    width: 3.2rem;
+  }
+
+  .acc-portada .acc-nombre small {
+    padding-left: 0;
+    font-size: 0.58rem;
+    letter-spacing: 0.24em;
+  }
+}
+
+@media (max-width: 640px) {
+  .acc-portada[data-pantalla="crear"] .acc-ventajas {
+    display: none;
+  }
+
+  .acc-portada form[data-vista="crear"] {
+    gap: 0.6rem;
+  }
+
+  #btnCreateBack {
+    order: 1;
+  }
+}
+
+@media (min-width: 1600px) and (min-height: 900px) {
+  .acc-portada[data-pantalla="entrar"] .acc-escena {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 29rem) minmax(0, 1fr);
+  }
+
+  .acc-portada[data-pantalla="entrar"] .acc-marca img {
+    width: 9.5rem;
+  }
+
+  .acc-portada[data-pantalla="entrar"] .acc-nombre strong {
+    font-size: 3rem;
+  }
+
+  .acc-portada .ui-entrada,
+  .acc-portada .ui-boton[type="submit"] {
+    min-height: 3.4rem;
+  }
+}
+
+/* =========================================================
+   Letras más grandes: crecen con el alto de la ventana para que nunca haga falta desplazarse
+   ========================================================= */
+@media (min-width: 1001px) and (min-height: 641px) {
+  .acc-portada {
+    --letra: clamp(1rem, 2.35vh, 1.25rem);
+  }
+
+  .acc-escena {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 28rem) minmax(0, 1fr);
+  }
+
+  .acc-portada .ui-campo,
+  .acc-portada .acc-enlace,
+  .acc-pie {
+    font-size: var(--letra);
+  }
+
+  .acc-portada .ui-entrada {
+    min-height: clamp(2.9rem, 6.8vh, 3.7rem);
+    font-size: 1em;
+  }
+
+  .acc-portada .ui-boton[type="submit"]:not(.btn-danger-solid) {
+    min-height: clamp(3rem, 7vh, 3.9rem);
+    font-size: calc(var(--letra) * 1.12);
+  }
+
+  .acc-portada h1 {
+    font-size: clamp(1.5rem, 3.9vh, 2.2rem);
+  }
+
+  .attempts-top {
+    font-size: calc(var(--letra) * 0.92);
+  }
+
+  .acc-portada .acc-alert {
+    padding-inline: 0.7rem;
+    font-size: calc(var(--letra) * 0.85);
+  }
+
+  .acc-portada[data-pantalla="entrar"] .acc-nombre small {
+    font-size: clamp(0.76rem, 1.7vh, 0.95rem);
+  }
+
+  .acc-ventajas li {
+    font-size: calc(var(--letra) * 1.02);
+  }
+
+  .acc-ventajas svg {
+    width: 1.5em;
+    height: 1.5em;
+  }
+}
+
+/* Avisos: morado para informar, rojo solo para errores */
+.acc-portada .acc-alert {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  border-color: rgba(185, 138, 255, 0.45);
+  border-radius: 0.9rem;
+  background: rgba(139, 0, 255, 0.18);
+  color: #EBDDFF;
+}
+
+.acc-portada .acc-alert.is-error {
+  border-color: rgba(255, 110, 124, 0.6);
+  background: rgba(240, 58, 71, 0.16);
+  color: #FFC2C8;
+}
+
+/* Luz que sigue al mouse por el borde de la tarjeta */
+.acc-centro .acc-carta {
+  position: relative;
+}
+
+.acc-centro .acc-carta::before,
+.acc-centro .acc-carta::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  content: "";
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 350ms;
+}
+
+.acc-centro .acc-carta::before {
+  z-index: 1;
+  padding: 2px;
+  background: radial-gradient(16rem circle at var(--lx, 50%) var(--ly, 0), #FFFFFF, #B98AFF 30%, #8B00FF 55%, transparent);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
+.acc-centro .acc-carta::after {
+  z-index: -1;
+  background: radial-gradient(20rem circle at var(--lx, 50%) var(--ly, 0), rgba(139, 0, 255, 0.24), transparent);
+}
+
+@media (hover: hover) {
+  .acc-portada:hover .acc-carta::before,
+  .acc-carta:hover::after {
+    opacity: 1;
+  }
+}
+
+/* Candado: los movimientos del arco los dibuja js/candado.js en el <canvas> */
+.candado-pieza > * {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.candado-pieza > :not(.candado-cerrado) {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+.candado-pieza .candado-cerrado {
+  position: relative;
+}
+
+.usa-lienzo .candado-pieza canvas {
+  opacity: 1;
+}
+
+.usa-lienzo .candado-pieza .candado-cerrado,
+.is-open .candado-pieza .candado-cerrado {
+  opacity: 0;
+}
+
+.is-open .candado-pieza .candado-abierto {
+  opacity: 1;
+}
+
+.is-open .candado-pieza canvas {
+  opacity: 0;
+}
+
+/* Abrir: respira hacia adelante y se enciende poco a poco */
+.is-opening .candado-pieza {
+  animation: acc-flota 7s ease-in-out infinite alternate, candado-abre 1120ms ease-in-out forwards;
+}
+
+.is-opening .halo-abierto {
+  animation: halo-enciende 1120ms ease-in-out forwards;
+}
+
+@keyframes candado-abre {
+  0% { scale: 1; }
+  12% { scale: 0.975; }
+  50% { scale: 1.035; }
+  100% { scale: 1.06; }
+}
+
+@keyframes halo-enciende {
+  0%, 58% { opacity: 0; }
+  88%, 100% { opacity: 0.95; }
+}
+
+/* Error: se balancea sobre su base, cada vez menos */
+.acc-candado.is-error .candado-pieza {
+  transform-origin: 50% 78%;
+  animation: acc-flota 7s ease-in-out infinite alternate, candado-error 1500ms ease-in-out;
+}
+
+.is-error .halo-error {
+  animation: halo-error 1500ms ease-in-out;
+}
+
+@keyframes candado-error {
+  0%, 100% { translate: 0; rotate: 0deg; }
+  12% { translate: -16px; rotate: -3deg; }
+  28% { translate: 14px; rotate: 2.6deg; }
+  44% { translate: -10px; rotate: -1.9deg; }
+  60% { translate: 7px; rotate: 1.2deg; }
+  76% { translate: -3.5px; rotate: -0.6deg; }
+  90% { translate: 1.5px; rotate: 0.2deg; }
+}
+
+@keyframes halo-error {
+  0%, 100% { opacity: 0; }
+  16% { opacity: 1; }
+  34% { opacity: 0.6; }
+  50% { opacity: 0.9; }
+}
+
+/* Al entrar, la portada se despide antes de mostrar los apartados */
+.acc-escena,
+.acc-ventajas {
+  transition: opacity 200ms ease-in;
+}
+
+.is-leaving :is(.acc-escena, .acc-ventajas) {
+  opacity: 0;
+}
+
+/* Íconos: se levantan y brillan al pasar el mouse */
+.acc-logo {
+  pointer-events: auto;
+  transition: scale 350ms var(--suave), rotate 350ms var(--suave), filter 350ms;
+}
+
+@media (hover: hover) {
+  .acc-logo:hover {
+    z-index: 1;
+    scale: 1.2;
+    rotate: -5deg;
+    filter: brightness(1.15) drop-shadow(0 0 1.3rem rgba(160, 60, 255, 0.95));
+  }
+
+  .acc-logo:nth-child(2n):hover {
+    rotate: 5deg;
+  }
+}
+
+/* Botón mientras trabaja */
+.acc-portada .ui-boton.is-busy:disabled {
+  opacity: 1;
+  cursor: progress;
+}
+
+.ui-boton.is-busy::before {
+  width: 1.1em;
+  height: 1.1em;
+  border: 2.5px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #FFFFFF;
+  border-radius: 50%;
+  content: "";
+  animation: boton-gira 700ms linear infinite;
+}
+
+@keyframes boton-gira {
+  to { rotate: 360deg; }
+}
+
+/* Con un aviso debajo, que ya dice cuántos intentos quedan, basta la barra de puntos */
+.acc-portada .attempts-box:has(~ .acc-alert:not([hidden])) {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.attempts-box:has(~ .acc-alert:not([hidden])) .attempts-top {
+  display: none;
+}
+
+/* Con los botones de espacios a la vista, en ventanas bajas se quita la fila de ventajas */
+@media (max-height: 720px) {
+  .acc-portada:has(#btnCreateBack:not([hidden])) .acc-ventajas,
+  .acc-portada:has(#profilePickerWrap:not([hidden])) .acc-ventajas {
+    display: none;
+  }
+}

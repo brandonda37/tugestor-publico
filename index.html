@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#8B00FF" />
+  <meta name="description" content="Gestor de contraseñas local cifrado con AES-GCM-256, multiusuario y listo para instalar como PWA." />
+  <!-- La página no puede conectarse a ningún servidor (connect-src 'none') ni ejecutar código ajeno -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'none'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types tugestor" />
+  <meta name="referrer" content="no-referrer" />
+  <title>TuGestor de contraseñas</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png" />
+  <link rel="apple-touch-icon" href="./assets/icon-maskable-512.png" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./css/base.css" />
+  <link rel="stylesheet" href="./css/auth.css" />
+  <link rel="stylesheet" href="./css/app.css" />
+  <link rel="stylesheet" href="./css/acceso.css" />
+  <link rel="modulepreload" href="./js/main.js" />
+  <link rel="modulepreload" href="./js/acceso.js" />
+  <link rel="modulepreload" href="./js/auth.js" />
+  <link rel="modulepreload" href="./js/ayuda.js" />
+  <link rel="modulepreload" href="./js/candado.js" />
+  <link rel="modulepreload" href="./js/crypto.js" />
+  <link rel="modulepreload" href="./js/csv.js" />
+  <link rel="modulepreload" href="./js/deteccion.js" />
+  <link rel="modulepreload" href="./js/foto.js" />
+  <link rel="modulepreload" href="./js/iconos.js" />
+  <link rel="modulepreload" href="./js/marcas.js" />
+  <link rel="modulepreload" href="./js/membresias.js" />
+  <link rel="modulepreload" href="./js/navegacion.js" />
+  <link rel="modulepreload" href="./js/qr.js" />
+  <link rel="modulepreload" href="./js/settings.js" />
+  <link rel="modulepreload" href="./js/storage.js" />
+  <link rel="modulepreload" href="./js/sugerencias.js" />
+  <link rel="modulepreload" href="./js/utils.js" />
+  <link rel="modulepreload" href="./js/vault.js" />
+</head>
+<body>
+
+  <div id="storageWarning" class="storage-warning" role="alert" hidden>
+    Este navegador no permite guardar de forma permanente. Exporta un respaldo antes de cerrar la pestaña o perderás los cambios.
+  </div>
+
+  <!-- AVISO SI SE ABRE EN file:// O SIN WEB CRYPTO -->
+  <div id="cryptoWarning" class="ui acc" hidden>
+    <div class="acc-carta">
+      <div class="acc-caja">
+        <div class="acc-panel">
+          <div class="acc-brand">
+            <span class="brand-mark" aria-hidden="true"></span>
+            <span>TuGestor</span>
+          </div>
+          <h1>Se requiere contexto seguro</h1>
+          <p class="ui-nota">
+            Tu navegador desactiva el cifrado real (<code>Web Crypto API</code>) o los módulos cuando abres el archivo con doble clic (<code>file://</code>).
+          </p>
+          <div class="hint-callout">
+            Ejecuta <strong>abrir-windows.bat</strong> (Windows), <strong>abrir-mac.command</strong> (Mac), usa <strong>Live Server</strong> en VS Code (<code>http://localhost</code>) o súbelo a <strong>Vercel / Netlify</strong> (HTTPS automático).
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       VISTA 1: ACCESO TODO EN UNO (.ui.acc)
+       ========================================================= -->
+  <main id="authView" class="ui acc acc-portada">
+    <div class="acc-escena">
+      <!-- Decoración: se oculta en pantallas pequeñas -->
+      <div class="acc-candado" aria-hidden="true"><span class="candado-pieza">
+          <img class="candado-halo halo-error" loading="lazy" fetchpriority="low" src="./assets/portada/halo-error.webp" width="450" height="450" alt="" />
+          <img class="candado-halo halo-abierto" loading="lazy" fetchpriority="low" src="./assets/portada/halo-abierto.webp" width="450" height="450" alt="" />
+          <img class="candado-cerrado" loading="lazy" src="./assets/portada/candado.webp" width="1400" height="1400" alt="" />
+          <img class="candado-abierto" loading="lazy" fetchpriority="low" src="./assets/portada/candado-abierto.webp" width="1400" height="1400" alt="" />
+          <canvas width="1400" height="1400"></canvas>
+        </span></div>
+
+      <div class="acc-centro">
+    <div class="acc-carta">
+      <div class="acc-caja">
+
+        <div class="acc-marca">
+          <img src="./assets/portada/logo.webp" width="400" height="400" alt="" />
+          <p class="acc-nombre"><strong>Tu<span>Gestor</span></strong><small>de contraseñas</small></p>
+        </div>
+
+        <!-- 1. ENTRAR -->
+        <form method="dialog" data-vista="entrar">
+          <h1 id="loginHeading">Hola de nuevo</h1>
+
+          <div id="profilePickerWrap" hidden>
+            <p class="ui-nota acc-picker-label">Elige un espacio:</p>
+            <div id="profilePickerList" class="profile-chips"></div>
+          </div>
+
+          <label class="ui-campo">
+            <span>Correo o usuario</span>
+            <span class="campo-con-icono">
+              <svg class="campo-icono" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.800" /><path d="M4.500 20c.8-4 3.800-6 7.500-6s6.700 2 7.500 6" /></svg>
+              <input class="ui-entrada" type="text" name="usuario" id="loginUserInput" autocomplete="username" autocapitalize="none" spellcheck="false" required />
+            </span>
+            <span class="ui-error" role="alert"></span>
+          </label>
+
+          <label class="ui-campo">
+            <span>Contraseña</span>
+            <span class="campo-con-icono con-ojo">
+              <svg class="campo-icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 11V8a4 4 0 0 1 8 0v3" /><rect x="5" y="11" width="14" height="9.500" rx="2.600" /></svg>
+              <input class="ui-entrada" type="password" name="clave" id="loginPassInput" autocomplete="current-password" aria-label="Contraseña" required />
+              <button type="button" class="ui-boton ui-icono" data-toggle-pw="loginPassInput" aria-label="Mostrar contraseña" aria-pressed="false" title="Mostrar u ocultar">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.500-6 10-6 10 6 10 6-3.500 6-10 6S2 12 2 12Z" /><circle cx="12" cy="12" r="2.800" /><path class="ojo-raya" d="m4 4 16 16" /></svg>
+              </button>
+            </span>
+            <span class="ui-error" role="alert"></span>
+          </label>
+
+          <div id="attemptsBox" class="attempts-box" hidden>
+            <div class="attempts-top">
+              <span id="attemptsText">10 intentos disponibles</span>
+              <span id="attemptsRatio" class="ui-nota">10/10</span>
+            </div>
+            <div id="attemptsDots" class="attempts-dots" aria-hidden="true"></div>
+          </div>
+
+          <div id="authNotice" class="acc-alert" role="status" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 11V8a4 4 0 0 1 8 0v3" /><rect x="5" y="11" width="14" height="9.500" rx="2.600" /></svg>
+            <span id="authNoticeText"></span>
+          </div>
+
+          <button class="ui-boton" type="submit" id="btnLoginSubmit">Entrar</button>
+          <button class="acc-enlace" type="button" data-ir="recuperar">¿Olvidaste tu contraseña?</button>
+        </form>
+
+        <!-- 2. CREAR CUENTA / ESPACIO -->
+        <form method="dialog" data-vista="crear" hidden>
+          <h1 id="createHeading">Crear cuenta</h1>
+
+          <label class="ui-campo">
+            <span id="createNameLabel">Nombre</span>
+            <input class="ui-entrada" name="nombre" id="createNameInput" autocomplete="name" maxlength="50" required />
+            <span class="ui-error" role="alert"></span>
+          </label>
+
+          <label class="ui-campo">
+            <span id="createUserLabel">Correo</span>
+            <input class="ui-entrada" type="email" name="usuario" id="createUserInput" autocomplete="email" maxlength="60" required />
+            <span class="ui-error" role="alert"></span>
+          </label>
+
+          <label class="ui-campo">
+            <span>Contraseña</span>
+            <div class="input-with-btn">
+              <input class="ui-entrada" type="password" name="clave" id="createPassInput" autocomplete="new-password" required />
+              <button type="button" class="ui-boton ui-icono" data-toggle-pw="createPassInput" aria-label="Mostrar contraseña" aria-pressed="false" title="Mostrar/ocultar">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.500-6 10-6 10 6 10 6-3.500 6-10 6S2 12 2 12Z" /><circle cx="12" cy="12" r="2.800" /><path class="ojo-raya" d="m4 4 16 16" /></svg>
+              </button>
+            </div>
+            <div class="strength-bar" aria-hidden="true"><span id="createStrengthFill"></span></div>
+            <span class="ui-nota" id="createStrengthText"></span>
+            <span class="ui-error" role="alert"></span>
+          </label>
+
+          <label class="ui-campo">
+            <span>Repite la contraseña</span>
+            <input class="ui-entrada" type="password" name="confirmar" id="createConfirmInput" autocomplete="new-password" required />
+            <span class="ui-error" role="alert"></span>
+          </label>
+
+          <label class="ui-campo">
+            <span>Pista (opcional)</span>
+            <input class="ui-entrada" type="text" name="pista" id="createHintInput" maxlength="90" autocomplete="off" />
+            <span class="ui-nota">Solo algo que tú entiendas. No escribas tu contraseña.</span>
+            <span class="ui-error" role="alert"></span>
+          </label>
+
+          <button class="ui-boton ui-borde" type="button" id="btnCreateBack" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg><span>Regresar a mi sesión</span>
+          </button>
+          <button class="ui-boton" type="submit" id="btnCreateSubmit">Crear cuenta</button>
+        </form>
+
+        <!-- 3. RECUPERAR ACCESO -->
+        <form method="dialog" data-vista="recuperar" hidden>
+          <h1>Recuperar acceso</h1>
+          <p class="ui-nota">Tu contraseña no se guarda en ningún lado, así que no se puede restablecer. Te mostramos la pista que dejaste.</p>
+          <label class="ui-campo">
+            <span>Correo o usuario</span>
+            <input class="ui-entrada" type="text" name="usuario" id="recoverUserInput" autocomplete="username" autocapitalize="none" spellcheck="false" required />
+            <span class="ui-error" role="alert"></span>
+          </label>
+          <div id="recoverResult" class="hint-callout" role="status" hidden></div>
+          <button class="ui-boton" type="submit">Ver mi pista</button>
+          <button class="acc-enlace" type="button" data-ir="entrar">Volver a entrar</button>
+          <button class="acc-enlace acc-danger-link" type="button" data-ir="borrar-todo" id="btnOpenResetAll" hidden>Borrar los datos de este navegador</button>
+        </form>
+
+        <!-- 4. BLOQUEADO TRAS 10 INTENTOS -->
+        <section class="acc-panel" data-vista="bloqueado" hidden>
+          <h1 tabindex="-1">Acceso bloqueado</h1>
+          <p class="ui-nota" id="lockedMessage">
+            Se agotaron los 10 intentos fallidos para este usuario. Espera a que termine el temporizador antes de volver a probar.
+          </p>
+          <div class="lock-countdown">
+            <span id="lockCountdownNumber">60</span>
+            <span class="ui-nota">segundos restantes</span>
+          </div>
+          <div id="lockedHintBox" class="hint-callout" hidden></div>
+          <button class="ui-boton ui-borde" type="button" data-ir="recuperar">Consultar pista</button>
+          <button class="acc-enlace" type="button" data-ir="entrar">Elegir otro usuario</button>
+        </section>
+
+        <!-- 5. BORRAR TODOS LOS DATOS LOCALES -->
+        <form method="dialog" class="acc-panel" data-vista="borrar-todo" hidden autocomplete="off">
+          <h1 tabindex="-1">Borrar datos locales</h1>
+          <p class="ui-nota">
+            Esto eliminará <strong>todos los usuarios y bóvedas</strong> guardadas en este navegador. Si no tienes un respaldo descargado, no se podrán recuperar.
+          </p>
+          <label class="ui-campo">
+            <span>Escribe <strong>borrar</strong> para confirmar</span>
+            <input class="ui-entrada" type="text" id="resetAllConfirmInput" name="confirm" autocomplete="off" placeholder="borrar" required />
+            <span class="ui-error" role="alert"></span>
+          </label>
+          <button class="ui-boton btn-danger-solid" type="submit" id="btnResetAllConfirm" disabled>Eliminar todo</button>
+          <button class="acc-enlace" type="button" data-ir="entrar">Cancelar</button>
+        </form>
+
+      </div>
+    </div>
+
+    <p class="acc-pie" id="authFooter">
+      <span data-si="entrar">¿Primera vez aquí?</span>
+      <span data-si="crear" hidden>¿Ya tienes cuenta?</span>
+      <button class="acc-enlace" type="button" data-cambio>Crear una cuenta</button>
+    </p>
+      </div>
+
+      <div class="acc-servicios" aria-hidden="true">
+        <span class="acc-logo acc-logo-google"><img loading="lazy" src="./assets/portada/google.webp" width="480" height="480" alt="" /></span>
+        <span class="acc-logo acc-logo-amazon"><img loading="lazy" src="./assets/portada/amazon.webp" width="480" height="480" alt="" /></span>
+        <span class="acc-logo acc-logo-microsoft"><img loading="lazy" src="./assets/portada/microsoft.webp" width="480" height="480" alt="" /></span>
+        <span class="acc-logo acc-logo-youtube"><img loading="lazy" src="./assets/portada/youtube.webp" width="480" height="480" alt="" /></span>
+        <span class="acc-logo acc-logo-tiktok"><img loading="lazy" src="./assets/portada/tiktok.webp" width="480" height="480" alt="" /></span>
+        <span class="acc-logo acc-logo-instagram"><img loading="lazy" src="./assets/portada/instagram.webp" width="480" height="480" alt="" /></span>
+        <span class="acc-logo acc-logo-gmail"><img loading="lazy" src="./assets/portada/gmail.webp" width="480" height="480" alt="" /></span>
+        <span class="acc-logo acc-logo-dropbox"><img loading="lazy" src="./assets/portada/dropbox.webp" width="480" height="480" alt="" /></span>
+        <span class="acc-logo acc-logo-paypal"><img loading="lazy" src="./assets/portada/paypal.webp" width="480" height="480" alt="" /></span>
+      </div>
+    </div>
+
+    <ul class="acc-ventajas">
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c2.500 1.800 5 2.500 8 2.600.2 7-2.500 12-8 15-5.500-3-8.200-8-8-15C7 5.500 9.500 4.800 12 3Z" /><path d="m8.500 11.800 2.500 2.500 4.500-4.800" /></svg><span>Tus datos seguros</span></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.500 2.500 5 13.500h6l-.8 8 8.800-11.500h-6Z" /></svg><span>Acceso rápido</span></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 11V8a4 4 0 0 1 8 0v3" /><rect x="5" y="11" width="14" height="9.500" rx="2.600" /></svg><span>Todo en un solo lugar</span></li>
+    </ul>
+  </main>
+
+  <!-- =========================================================
+       VISTA 2: APLICACIÓN PRINCIPAL (.ui.aju)
+       ========================================================= -->
+  <!-- Barra superior del inicio y de los apartados: volver a la izquierda; Ajustes y Bloquear a la derecha -->
+  <header id="topBar" class="ui barra-mac" hidden>
+    <nav class="barra-grupo" aria-label="Navegación">
+      <button type="button" class="boton-mac mac-volver" id="btnBackHome">
+        <span class="mac-disco" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m14.500 6-6 6 6 6" /></svg></span>
+        <span class="mac-texto">Apartados</span>
+      </button>
+    </nav>
+    <div class="barra-grupo">
+      <button type="button" class="boton-mac mac-ayuda" data-ayuda="" aria-label="Ayuda" title="Ayuda">
+        <span class="mac-disco" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 9.200a3 3 0 1 1 4.400 2.700c-1 .5-1.400 1.100-1.400 2.100M12 17.500v.1" /></svg></span>
+      </button>
+      <button type="button" class="boton-mac mac-ajustes" id="btnTopSettings">
+        <span class="mac-disco" aria-hidden="true"><img src="./assets/iconos/ajustes.svg" alt="" /></span>
+        <span class="mac-texto">Ajustes</span>
+        <span class="mac-punto" id="backupDot" hidden><span class="ui-oculto">Conviene hacer un respaldo</span></span>
+      </button>
+      <button type="button" class="boton-mac mac-bloquear" id="btnVaultLock">
+        <span class="mac-disco" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path class="mac-arco" d="M8 11V8a4 4 0 0 1 8 0v3" /><rect class="mac-cuerpo" x="5" y="11" width="14" height="9.500" rx="2.600" /></svg>
+        </span>
+        <span>Bloquear</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Inicio tras entrar: solo los apartados, a pantalla completa -->
+  <main id="homeView" class="ui inicio" hidden>
+    <p class="inicio-saludo" id="homeGreeting"></p>
+    <h1 id="homeHeading" tabindex="-1">¿Qué necesitas?</h1>
+    <div id="vaultCategoryList" class="inicio-lista" role="group" aria-labelledby="homeHeading"></div>
+    <form method="dialog" id="addCategoryForm" class="cat-add-form" autocomplete="off" hidden>
+      <input class="ui-entrada" type="text" id="newCategoryInput" maxlength="24" placeholder="Nombre del apartado" aria-label="Nombre del apartado" />
+      <button type="submit" class="ui-boton">Añadir</button>
+    </form>
+  </main>
+
+  <!-- Animación al bloquear: solo decorativa, la sesión ya está cerrada cuando aparece -->
+  <div id="lockFx" class="ui cierre" aria-hidden="true" hidden>
+    <svg viewBox="0 0 24 24"><path class="mac-arco" d="M8 11V8a4 4 0 0 1 8 0v3" /><rect class="mac-cuerpo" x="5" y="11" width="14" height="9.500" rx="2.600" /></svg>
+  </div>
+
+  <!-- Cuentas de un apartado -->
+  <main id="vaultView" class="ui boveda" hidden>
+      <section id="sec-boveda">
+        <div class="sec-header-row">
+          <div>
+            <div class="vault-titulo">
+              <span id="vaultIcon" class="vault-icono" aria-hidden="true"></span>
+              <div>
+                <h1 id="vaultHeading" tabindex="-1">Bóveda</h1>
+                <p class="ui-nota" id="vaultSubtitle"></p>
+              </div>
+            </div>
+            <button type="button" class="acc-enlace acc-danger-link" id="btnDeleteCategory" hidden>Eliminar este apartado</button>
+          </div>
+          <div class="sec-header-actions">
+            <button type="button" class="ui-boton" id="btnNewEntry"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg><span>Nueva cuenta</span></button>
+          </div>
+        </div>
+
+        <div class="vault-toolbar" id="vaultToolbar">
+          <div class="vault-search-wrap">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.8-3.8" /></svg>
+            <input class="ui-entrada vault-search" type="search" id="vaultSearchInput" placeholder="Buscar por sitio, correo, usuario o nota..." />
+          </div>
+          <div class="vault-tools-right">
+            <span class="ui-nota" id="vaultEntriesCount">0 cuentas</span>
+            <select class="ui-entrada vault-sort" id="vaultSort" aria-label="Ordenar cuentas">
+              <option value="az">A–Z</option>
+              <option value="caducan">Caducan primero</option>
+              <option value="recientes">Más recientes</option>
+              <option value="favoritas">Favoritas primero</option>
+              <option value="salud">Débiles / repetidas</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="vaultMove" class="mover" hidden></div>
+
+        <div id="vaultHealth" class="vault-health" hidden></div>
+
+        <div id="vaultEntriesGrid" class="entries-grid"></div>
+
+        <div id="vaultEmptyState" class="vacio" hidden>
+          <h2 id="vaultEmptyTitle"></h2>
+          <p class="ui-nota" id="vaultEmptyText"></p>
+          <div class="vacio-lista" id="vaultEmptyList" role="group" aria-labelledby="vaultEmptyTitle"></div>
+        </div>
+
+        <div id="vaultPagination" class="vault-pagination" hidden>
+          <button type="button" class="ui-boton ui-borde" id="btnPrevPage">Anterior</button>
+          <span id="vaultPageInfo" class="ui-nota">Página 1 de 1</span>
+          <button type="button" class="ui-boton ui-borde" id="btnNextPage">Siguiente</button>
+        </div>
+      </section>
+  </main>
+
+  <!-- Ajustes: pantalla aparte, un tema a la vez -->
+  <div id="appView" class="ui aju" hidden>
+    <nav aria-label="Ajustes">
+      <div class="nav-head">
+        <button type="button" class="ui-boton ui-borde nav-volver" id="btnBackFromSettings" aria-label="Volver" title="Volver"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.500 5-7 7 7 7" /></svg></button>
+        <p id="navAppTitle">Ajustes</p>
+      </div>
+      <div class="nav-user-chip">
+        <span class="arte av-zorro" id="navAvatar" aria-hidden="true"></span>
+        <div class="nav-user-meta">
+          <strong id="navUserName">Usuario</strong>
+          <span class="ui-nota" id="navModeLabel">Solo yo</span>
+        </div>
+      </div>
+      <div class="nav-links">
+        <a href="#sec-perfil"><span class="ficha ficha-azul" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.500" r="3.500" /><path d="M5 19.500c.6-3.800 3.400-5.500 7-5.500s6.400 1.700 7 5.500" /></svg></span><span>Perfil</span></a>
+        <a href="#sec-aspecto"><span class="ficha ficha-rosa" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4a8 8 0 1 0 0 16c1.500 0 2-1 1.500-2.200-.6-1.500.3-2.800 2-2.800H18c1.300 0 2-1 2-3 0-4.500-3.500-8-8-8Z" /><path d="M8.500 11v.1M12 8v.1M15.500 10v.1" /></svg></span><span>Aspecto</span></a>
+        <a href="#sec-seguridad"><span class="ficha ficha-verde" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.500c2.300 1.600 4.600 2.200 7 2.300.2 6-2 10.700-7 13.700-5-3-7.200-7.700-7-13.700 2.400-.1 4.700-.7 7-2.300Z" /><path d="m9 11.500 2.200 2.200 4-4.200" /></svg></span><span>Seguridad</span></a>
+        <a href="#sec-usuarios"><span class="ficha ficha-naranja" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="3" /><path d="M3.500 19c.4-3.200 2.600-5 5.500-5s5.100 1.800 5.500 5" /><path d="M15.500 6.200a3 3 0 0 1 0 5.600M17.500 14.500c1.800.7 2.800 2.300 3 4.500" /></svg></span><span>Usuarios</span></a>
+        <a href="#sec-peligro"><span class="ficha ficha-roja" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 7h14M9.500 7V4.500h5V7M7 7l.8 12.500h8.400L17 7M10.500 11v5M13.500 11v5" /></svg></span><span>Salir o eliminar cuenta</span></a>
+        <button type="button" class="nav-ayuda" data-ayuda="">
+          <span class="ficha ficha-clara" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 9.200a3 3 0 1 1 4.400 2.700c-1 .5-1.400 1.100-1.400 2.100" /><path d="M12 17.500v.1" /></svg></span>
+          <span><strong>Ayuda</strong><span class="ui-nota">Guía paso a paso</span></span>
+        </button>
+        <a class="nav-respaldos" href="#sec-respaldos"><img src="./assets/iconos/respaldos.svg" alt="" /><span>Respaldos</span><span class="nav-nota" id="backupNavNote"></span></a>
+      </div>
+      <div class="nav-actions">
+        <button type="button" class="ui-boton ui-borde nav-btn" id="btnLockVault">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="9" rx="2" /><path d="M8 11V8a4 4 0 1 1 8 0v3" /></svg>
+          <span>Bloquear</span>
+        </button>
+        <button type="button" class="ui-boton ui-borde nav-btn" id="btnInstallPwa" data-ayuda="acceso">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.500" width="18" height="12" rx="2" /><path d="M8.500 20h7M10 12.500l4-4m0 0h-3.200m3.200 0v3.200" /></svg>
+          <span>Acceso directo</span>
+        </button>
+      </div>
+    </nav>
+
+    <main class="aju-main">
+      <section id="sec-usuarios">
+        <header class="panel-cabeza">
+          <div>
+            <h2>Usuarios</h2>
+            <p class="ui-nota">Cada persona tiene sus propias cuentas y su propia contraseña. Nadie ve lo de los demás.</p>
+          </div>
+          <button type="button" class="panel-ayuda" data-ayuda="usuarios">¿Cómo funciona?</button>
+        </header>
+
+        <div class="tarjeta">
+          <div class="tarjeta-fila">
+            <h3>Quién usa TuGestor aquí</h3>
+            <button type="button" class="ui-boton ui-borde" id="btnAddAnotherProfile">+ Agregar usuario</button>
+          </div>
+          <div id="profilesList" class="profiles-manage-list"></div>
+        </div>
+
+        <div class="tarjeta" id="modeSettingsWrap">
+          <div class="tarjeta-fila">
+            <h3>¿Cómo la usas?</h3>
+            <span class="ui-nota">Se guarda al tocarla, solo para ti.</span>
+          </div>
+          <fieldset class="aju-temas mode-radios">
+            <legend class="ui-oculto">Modo de uso</legend>
+            <label>
+              <input class="ui-oculto" type="radio" name="appMode" value="solo" />
+              <span class="mode-tile">
+                <span class="ficha ficha-azul" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.500" r="3.500" /><path d="M5 19.500c.6-3.800 3.400-5.500 7-5.500s6.400 1.700 7 5.500" /></svg></span>
+                <strong>Solo yo</strong>
+                <span class="ui-nota">Nadie más usa esta computadora.</span>
+                <span class="mini" aria-hidden="true"><span class="mini-campo es-lleno" id="modeNombre"></span><span class="mini-campo">••••••••</span></span>
+              </span>
+            </label>
+            <label>
+              <input class="ui-oculto" type="radio" name="appMode" value="multi" />
+              <span class="mode-tile">
+                <span class="ficha ficha-naranja" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="3" /><path d="M3.500 19c.4-3.200 2.600-5 5.500-5s5.100 1.800 5.500 5" /><path d="M15.500 6.200a3 3 0 0 1 0 5.600M17.500 14.500c1.800.7 2.800 2.300 3 4.500" /></svg></span>
+                <strong>Varias personas</strong>
+                <span class="ui-nota">La comparto con mi familia.</span>
+                <span class="mini" aria-hidden="true"><span class="mini-campo">Correo de cada quien</span><span class="mini-campo">••••••••</span></span>
+              </span>
+            </label>
+            <label>
+              <input class="ui-oculto" type="radio" name="appMode" value="espacios" />
+              <span class="mode-tile">
+                <span class="ficha ficha-morada" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.800" /><rect x="13" y="4" width="7" height="7" rx="1.800" /><rect x="4" y="13" width="7" height="7" rx="1.800" /><rect x="13" y="13" width="7" height="7" rx="1.800" /></svg></span>
+                <strong>Varios espacios</strong>
+                <span class="ui-nota">Separo lo mío en dos o más partes.</span>
+                <span class="mini" aria-hidden="true"><span class="mini-fila"><span class="mini-campo es-lleno">Personal</span><span class="mini-campo">Trabajo</span></span><span class="mini-campo">••••••••</span></span>
+              </span>
+            </label>
+          </fieldset>
+          <p class="mode-efecto" id="modeEffect" role="status"></p>
+        </div>
+      </section>
+
+      <!-- Perfil, Aspecto y Seguridad comparten formulario: se guardan juntos -->
+      <form method="dialog" id="settingsForm" novalidate autocomplete="off">
+        <section id="sec-perfil">
+          <header class="panel-cabeza">
+            <div>
+              <h2>Perfil</h2>
+              <p class="ui-nota">Tu nombre y tu imagen dentro de la app. Todo se queda en este navegador.</p>
+            </div>
+          </header>
+          <div class="panel-2 panel-perfil">
+            <div class="tarjeta tarjeta-retrato" id="photoOwner">
+              <button type="button" class="retrato" id="btnPhotoPick" aria-label="Subir mi foto" title="Subir mi foto">
+                <span class="arte av-zorro" id="profileAvatarPreview" aria-hidden="true"></span>
+                <span class="retrato-camara" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8.500h3.500L9 6h6l1.500 2.500H20V18.500H4Z" /><circle cx="12" cy="13" r="3.200" /></svg></span>
+              </button>
+              <strong class="aju-nombre" id="profileDisplayName"></strong>
+              <p class="ui-nota" id="profileUserTag"></p>
+              <div class="retrato-botones">
+                <button type="button" class="ui-boton" id="btnPhotoUpload">Subir mi foto</button>
+                <button type="button" class="ui-boton ui-borde" id="btnPhotoRemove" hidden>Quitar</button>
+              </div>
+              <p class="group-title">O elige un avatar</p>
+              <div class="avatar-picker-choices" id="settingsAvatarChoices" role="radiogroup" aria-label="Imagen de perfil"></div>
+            </div>
+
+            <div class="tarjeta">
+              <label class="ui-campo">
+                <span>¿Cómo te llamas?</span>
+                <input class="ui-entrada" name="nombre" id="setNombre" maxlength="50" required />
+                <span class="ui-nota">Es el nombre con el que te saluda la app.</span>
+                <span class="ui-error" role="alert"></span>
+              </label>
+
+              <label class="ui-campo">
+                <span>Correo de contacto (opcional)</span>
+                <input class="ui-entrada" type="email" name="email" id="setEmail" placeholder="tu@correo.com" />
+                <span class="ui-nota">También puedes usarlo para entrar. Nunca te mandamos mensajes.</span>
+                <span class="ui-error" role="alert"></span>
+              </label>
+
+              <label class="ui-campo">
+                <span>Nota personal (opcional)</span>
+                <textarea class="ui-entrada" name="bio" id="setBio" rows="2" maxlength="160" placeholder="Ej. Cuentas personales y bancarias"></textarea>
+                <span class="ui-nota aju-quedan" id="setBioLeft">Quedan 160 letras</span>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <section id="sec-seguridad">
+          <header class="panel-cabeza">
+            <div>
+              <h2>Seguridad</h2>
+              <p class="ui-nota">Protege tus cuentas cuando te alejas, cambia tu contraseña y deja una pista por si la olvidas.</p>
+            </div>
+          </header>
+
+          <div class="acciones">
+            <div class="tarjeta accion">
+              <div class="accion-titulo">
+                <span class="ficha ficha-verde ficha-grande" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.500c2.300 1.600 4.600 2.200 7 2.300.2 6-2 10.700-7 13.700-5-3-7.200-7.700-7-13.700 2.400-.1 4.700-.7 7-2.300Z" /><path d="m9 11.500 2.200 2.200 4-4.200" /></svg></span>
+                <h3>Protección automática</h3>
+              </div>
+              <p>La app te cuida <strong>sola</strong>. Deja encendido lo que quieras usar.</p>
+              <div class="accion-cuerpo">
+                <label class="aju-fila">
+                  <span>
+                    <strong>Bloquear si no la uso</strong>
+                    <span class="ui-nota">A los 5 minutos te pide la contraseña.</span>
+                  </span>
+                  <input type="checkbox" role="switch" name="autoLock" id="setAutoLock" checked />
+                </label>
+                <label class="aju-fila">
+                  <span>
+                    <strong>Tapar contraseñas</strong>
+                    <span class="ui-nota">Si cambias de pestaña, las que estés viendo vuelven a ser puntos.</span>
+                  </span>
+                  <input type="checkbox" role="switch" name="hideOnBlur" id="setHideOnBlur" checked />
+                </label>
+                <label class="aju-fila">
+                  <span>
+                    <strong>Recordarme hacer una copia</strong>
+                    <span class="ui-nota">Un punto amarillo si pasan 7 días o nunca has hecho una.</span>
+                  </span>
+                  <input type="checkbox" role="switch" name="backupReminder" id="setBackupReminder" checked />
+                </label>
+              </div>
+              <button type="button" class="ui-boton boton-pasos" data-ayuda="bloqueo">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 10.900c.6.5 1 1.200 1 2.100h5c0-.9.400-1.600 1-2.100A6 6 0 0 0 12 3Z" /></svg>
+                ¿Cómo se hace? Ver pasos
+              </button>
+            </div>
+
+            <div class="tarjeta accion">
+              <div class="accion-titulo">
+                <span class="ficha ficha-morada ficha-grande" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4" /><path d="m11 12 8-8M16 7l3 3M13.500 9.500l2 2" /></svg></span>
+                <h3>Mi contraseña maestra</h3>
+              </div>
+              <p>Con ella entras y abres tus copias. <strong>Aquí la cambias</strong> cuando quieras.</p>
+              <div class="accion-cuerpo">
+                <label class="ui-campo">
+                  <span>La que usas hoy</span>
+                  <input class="ui-entrada" type="password" id="cpCurrent" autocomplete="current-password" />
+                </label>
+                <div class="grid-2">
+                  <label class="ui-campo">
+                    <span>La nueva</span>
+                    <input class="ui-entrada" type="password" id="cpNew" autocomplete="new-password" />
+                  </label>
+                  <label class="ui-campo">
+                    <span>Repite la nueva</span>
+                    <input class="ui-entrada" type="password" id="cpConfirm" autocomplete="new-password" />
+                  </label>
+                </div>
+                <ul class="accion-lista">
+                  <li class="es-falta" id="cpLargo">Ya escribiste la nueva</li>
+                  <li class="es-falta" id="cpIgual">Las dos nuevas son iguales</li>
+                </ul>
+                <p class="ui-error" id="cpError" role="alert"></p>
+              </div>
+              <button type="button" class="ui-boton" id="btnChangeMasterPw">Cambiar contraseña</button>
+              <button type="button" class="ui-boton boton-pasos" data-ayuda="maestra">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 10.900c.6.5 1 1.200 1 2.100h5c0-.9.400-1.600 1-2.100A6 6 0 0 0 12 3Z" /></svg>
+                ¿Cómo se hace? Ver pasos
+              </button>
+            </div>
+
+            <div class="tarjeta accion">
+              <div class="accion-titulo">
+                <span class="ficha ficha-azul ficha-grande" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 5h14a1.500 1.500 0 0 1 1.500 1.500v8A1.500 1.500 0 0 1 19 16h-7l-4.500 4v-4H5a1.500 1.500 0 0 1-1.500-1.500v-8A1.500 1.500 0 0 1 5 5Z" /><path d="M8 9h8M8 12h5" /></svg></span>
+                <h3>Mi pista</h3>
+              </div>
+              <p>Una frase que te ayude a <strong>recordar</strong> tu contraseña maestra.</p>
+              <div class="accion-cuerpo">
+                <label class="ui-campo">
+                  <span>Escribe tu pista</span>
+                  <input class="ui-entrada" name="hint" id="setHint" maxlength="90" placeholder="Ej. Primera mascota + año" />
+                </label>
+                <ul class="accion-lista">
+                  <li>La ves al tocar "¿Olvidaste tu contraseña?"</li>
+                  <li class="es-ojo">Cualquiera que use este navegador puede verla</li>
+                  <li class="es-no">No escribas aquí tu contraseña</li>
+                </ul>
+              </div>
+              <button type="button" class="ui-boton boton-pasos" data-ayuda="olvide">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 10.900c.6.5 1 1.200 1 2.100h5c0-.9.400-1.600 1-2.100A6 6 0 0 0 12 3Z" /></svg>
+                ¿Cómo se hace? Ver pasos
+              </button>
+            </div>
+          </div>
+
+          <div class="datos-aqui">
+            <span class="ficha ficha-verde" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="10.500" width="16" height="9.500" rx="2.500" /><path d="M8 10.500V8a4 4 0 0 1 8 0v2.500" /></svg></span>
+            <p><strong>Tus datos se quedan en este navegador, cifrados.</strong> No están en la página web: ni quien la publica puede verlos.</p>
+            <button type="button" class="acc-enlace" data-ayuda="datos">¿Dónde se guardan?</button>
+          </div>
+
+          <details class="detalles">
+            <summary>Detalles técnicos</summary>
+            <p class="ui-nota">Cifrado <code>AES-GCM-256</code>, clave derivada con <code>PBKDF2-SHA256</code> (600,000 iteraciones). Tras 10 intentos fallidos se bloquea 60 segundos. <span id="storageBackendInfo">Almacenamiento: IndexedDB</span></p>
+          </details>
+        </section>
+
+        <section id="sec-aspecto">
+          <header class="panel-cabeza">
+            <div>
+              <h2>Aspecto</h2>
+              <p class="ui-nota">Cambia cómo se ve la app. Verás el resultado al momento; toca Guardar para conservarlo.</p>
+            </div>
+          </header>
+          <div class="tarjeta">
+            <h3>Fondo</h3>
+            <fieldset class="aju-temas temas-fondo">
+              <legend class="ui-oculto">Fondo</legend>
+              <label>
+                <input class="ui-oculto" type="radio" name="tema" value="oscuro" checked />
+                <span class="aju-muestra" data-tema="oscuro" aria-hidden="true"><i></i><i></i><i></i></span>
+                Oscuro
+              </label>
+              <label>
+                <input class="ui-oculto" type="radio" name="tema" value="crepusculo" />
+                <span class="aju-muestra" data-tema="crepusculo" aria-hidden="true"><i></i><i></i><i></i></span>
+                Crepúsculo
+              </label>
+              <label>
+                <input class="ui-oculto" type="radio" name="tema" value="bosque" />
+                <span class="aju-muestra" data-tema="bosque" aria-hidden="true"><i></i><i></i><i></i></span>
+                Bosque
+              </label>
+              <label>
+                <input class="ui-oculto" type="radio" name="tema" value="dunas" />
+                <span class="aju-muestra" data-tema="dunas" aria-hidden="true"><i></i><i></i><i></i></span>
+                Dunas
+              </label>
+            </fieldset>
+          </div>
+
+          <div class="panel-2">
+            <div class="tarjeta">
+              <h3>Color de los botones</h3>
+              <div class="accent-swatches" id="accentSwatches" role="radiogroup" aria-label="Color de los botones"></div>
+            </div>
+
+            <label class="tarjeta">
+              <span class="tarjeta-fila"><strong>Tamaño de la letra</strong><span class="aju-texto" id="textPreviewLabel">Así se leerá</span></span>
+              <input type="range" name="texto" id="setTextSize" min="14" max="20" value="16" />
+            </label>
+          </div>
+        </section>
+
+        <!-- BARRA FLOTANTE DE CAMBIOS SIN GUARDAR -->
+        <div class="aju-barra" role="region" aria-label="Cambios" id="unsavedBar" inert>
+          <p>Tienes cambios sin guardar</p>
+          <button class="ui-boton ui-borde" type="button" id="btnDiscardSettings">Descartar</button>
+          <button class="ui-boton" type="submit">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+            Guardar
+          </button>
+        </div>
+        <p class="ui-oculto" id="settingsLiveStatus" role="status"></p>
+      </form>
+
+      <section id="sec-respaldos">
+        <header class="panel-cabeza">
+          <div>
+            <h2>Respaldos</h2>
+            <p class="ui-nota">TuGestor solo guarda tus datos en este navegador. Si se borran, tu copia es la única forma de recuperarlos.</p>
+          </div>
+        </header>
+
+        <div id="backupBanner" class="hint-callout is-warn aviso-respaldo" hidden>
+          <span>Conviene descargar una copia hoy.</span>
+          <button type="button" class="acc-enlace" id="btnBannerExport">Descargar ahora</button>
+        </div>
+
+        <div class="acciones">
+          <div class="tarjeta accion">
+            <div class="accion-titulo">
+              <span class="ficha ficha-morada ficha-grande" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v10m0 0-4-4m4 4 4-4M5 18.500h14" /></svg></span>
+              <h3>Guardar una copia</h3>
+            </div>
+            <p>Descarga <strong>todo lo tuyo</strong> en un solo archivo.</p>
+            <ul class="accion-lista">
+              <li>Tus cuentas con sus contraseñas</li>
+              <li>Tus apartados, notas y fechas</li>
+              <li>Tu foto y tus ajustes</li>
+              <li class="es-no">Lo de otros usuarios no se incluye</li>
+            </ul>
+            <p class="accion-estado"><strong id="backupDetailTitle">Última copia: nunca</strong></p>
+            <button type="button" class="ui-boton" id="btnExportBackup">Descargar mi copia</button>
+            <button type="button" class="ui-boton boton-pasos" data-ayuda="respaldo">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 10.900c.6.5 1 1.200 1 2.100h5c0-.9.400-1.600 1-2.100A6 6 0 0 0 12 3Z" /></svg>
+              ¿Cómo se hace? Ver pasos
+            </button>
+          </div>
+
+          <div class="tarjeta accion">
+            <div class="accion-titulo">
+              <span class="ficha ficha-azul ficha-grande" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.200-5.100" /><path d="M4.500 4.500v3.700h3.700M12 8.500V12l2.500 1.800" /></svg></span>
+              <h3>Recuperar una copia</h3>
+            </div>
+            <p>Abre aquí el archivo que te dio <strong>Descargar mi copia</strong>.</p>
+            <ul class="accion-lista">
+              <li>Su nombre termina en <strong>.vault.json</strong></li>
+              <li>Te pide la contraseña de esa copia</li>
+              <li>Tus cuentas vuelven como estaban ese día</li>
+              <li class="es-ojo">Reemplaza las cuentas que tengas ahora</li>
+            </ul>
+            <button type="button" class="ui-boton ui-borde" data-import-trigger>Abrir mi copia</button>
+            <button type="button" class="ui-boton boton-pasos" data-ayuda="recuperar">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 10.900c.6.5 1 1.200 1 2.100h5c0-.9.400-1.600 1-2.100A6 6 0 0 0 12 3Z" /></svg>
+              ¿Cómo se hace? Ver pasos
+            </button>
+          </div>
+
+          <div class="tarjeta accion">
+            <div class="accion-titulo">
+              <span class="ficha ficha-verde ficha-grande" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2.500" /><path d="M4 10h16M10 10v9M13 14.500h4" /></svg></span>
+              <h3>Traer mis cuentas</h3>
+            </div>
+            <p>Para contraseñas que tienes <strong>en otro lado</strong>, no en una copia de TuGestor.</p>
+            <ul class="accion-lista">
+              <li>Desde Chrome, Brave, Mac, Excel o Word</li>
+              <li>Abres un archivo CSV o pegas tu tabla</li>
+              <li>Se suman: no borran lo que ya tienes</li>
+            </ul>
+            <button type="button" class="ui-boton ui-borde" id="btnOpenCsv">Importar una lista</button>
+            <button type="button" class="ui-boton boton-pasos" data-ayuda="importar">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 10.900c.6.5 1 1.200 1 2.100h5c0-.9.400-1.600 1-2.100A6 6 0 0 0 12 3Z" /></svg>
+              ¿Cómo se hace? Ver pasos
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section id="sec-peligro">
+        <header class="panel-cabeza">
+          <div>
+            <h2>Salir o eliminar cuenta</h2>
+            <p class="ui-nota">Salir no borra nada. Eliminar sí, y no se puede deshacer.</p>
+          </div>
+          <button type="button" class="panel-ayuda" data-ayuda="eliminar">¿Cuál necesito?</button>
+        </header>
+        <div class="panel-2">
+          <div class="tarjeta accion">
+            <span class="ficha ficha-azul ficha-grande" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2.400" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg></span>
+            <h3>Solo quiero salir</h3>
+            <p class="ui-nota">Se bloquea la app y tus cuentas quedan guardadas. Vuelves a entrar con tu contraseña maestra.</p>
+            <button type="button" class="ui-boton" id="btnExitLock">Bloquear y salir</button>
+          </div>
+
+          <div class="tarjeta accion accion-peligro">
+            <span class="ficha ficha-roja ficha-grande" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 7h14M9.500 7V4.500h5V7M7 7l.8 12.500h8.400L17 7M10.500 11v5M13.500 11v5" /></svg></span>
+            <h3>Eliminar mi cuenta de TuGestor</h3>
+            <p class="ui-nota">Borra de este navegador tu usuario y todas las contraseñas que guardaste. Tus cuentas de Netflix, Gmail o tu banco <strong>no</strong> se cancelan.</p>
+            <button type="button" class="acc-enlace" id="btnBackupBeforeClose">Descargar una copia antes</button>
+            <label class="ui-campo">
+              <span>Para confirmar, escribe <strong>eliminar</strong></span>
+              <span class="aju-cerrar">
+                <input class="ui-entrada" id="closeAccountInput" autocomplete="off" autocapitalize="none" placeholder="eliminar" />
+                <button class="ui-boton" type="button" id="btnCloseAccount" disabled>Eliminar para siempre</button>
+              </span>
+            </label>
+            <p role="status" class="ui-nota" id="closeAccountStatus"></p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODALES -->
+  <div id="pickModal" class="ui modal-backdrop" hidden>
+    <div class="modal-card modal-elegir" role="dialog" aria-modal="true" aria-labelledby="pickTitle">
+      <div class="modal-head">
+        <div class="modal-titulo"><h3 id="pickTitle">¿Qué cuenta guardamos?</h3><span class="ui-nota" id="pickText" aria-live="polite"></span></div>
+        <button type="button" class="ui-boton ui-icono" id="btnClosePick" aria-label="Cerrar">
+          <svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" /></svg>
+        </button>
+      </div>
+      <div class="cat-lista" id="pickCategory" role="group" aria-label="Categoría"></div>
+      <div class="vacio-lista" id="pickList" role="group" aria-labelledby="pickTitle"></div>
+    </div>
+  </div>
+
+  <div id="entryModal" class="ui modal-backdrop" hidden>
+    <div class="modal-card modal-cuenta" role="dialog" aria-modal="true" aria-labelledby="entryModalTitle">
+      <div class="modal-head">
+        <button type="button" class="ui-boton ui-icono" id="btnEntryBack" aria-label="Elegir otro logotipo" title="Elegir otro logotipo" hidden>
+          <svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7" /></svg>
+        </button>
+        <div class="modal-titulo"><h3 id="entryModalTitle">Nueva cuenta</h3><span class="ui-nota" id="entryUpdated"></span></div>
+        <button type="button" class="ui-boton ui-icono" id="btnCloseEntryModal" aria-label="Cerrar">
+          <svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" /></svg>
+        </button>
+      </div>
+      <form method="dialog" id="entryForm" autocomplete="off" novalidate>
+        <input type="hidden" id="entryId" />
+        <div class="campos-3">
+          <label class="ui-campo">
+            <span>Sitio o plataforma</span>
+            <span class="con-logo">
+              <span class="campo-logo" id="entryTitleLogo" aria-hidden="true"></span>
+              <input class="ui-entrada" id="entryTitle" maxlength="60" placeholder="Ej. Netflix" required />
+            </span>
+            <span class="ui-error" role="alert"></span>
+          </label>
+          <label class="ui-campo">
+            <span>Usuario <span class="ui-nota">opcional</span></span>
+            <input class="ui-entrada" id="entryUsername" autocapitalize="none" spellcheck="false" placeholder="Ej. luis_g" />
+          </label>
+          <label class="ui-campo">
+            <span>Correo</span>
+            <span class="con-logo">
+              <span class="campo-logo" id="entryEmailLogo" aria-hidden="true"></span>
+              <input class="ui-entrada" id="entryEmail" inputmode="email" autocapitalize="none" spellcheck="false" placeholder="usuario@correo.com" />
+            </span>
+          </label>
+        </div>
+
+        <fieldset class="ui-campo cat-opciones">
+          <legend>Categoría<span class="cat-elegida" id="entryCategoryName"></span> <span class="ui-nota" id="entryCategoryAuto" hidden>detectada automáticamente</span></legend>
+          <div class="cat-lista" id="entryCategory"></div>
+        </fieldset>
+
+        <fieldset class="membresia" id="entryMembership" hidden>
+          <legend class="ui-oculto">Membresía</legend>
+          <label class="ui-campo">
+            <span>Comprada</span>
+            <input class="ui-entrada" type="date" id="entryMemberStart" />
+          </label>
+          <label class="ui-campo">
+            <span>Caduca</span>
+            <input class="ui-entrada" type="date" id="entryMemberEnd" />
+            <span class="ui-error" role="alert"></span>
+          </label>
+          <div class="membresia-lado">
+            <span class="membresia-estado" id="entryMemberStatus" aria-live="polite"></span>
+            <div class="membresia-plazos" role="group" aria-label="Duración de la membresía">
+              <button type="button" data-meses="1">1 mes</button>
+              <button type="button" data-meses="3">3 meses</button>
+              <button type="button" data-meses="12">1 año</button>
+            </div>
+          </div>
+        </fieldset>
+
+        <div class="ui-campo">
+          <label for="entryPassword">Contraseña</label>
+          <div class="input-with-btn">
+            <input class="ui-entrada mono-input" type="password" id="entryPassword" required autocomplete="new-password" />
+            <button type="button" class="ui-boton ui-icono" data-toggle-pw="entryPassword" aria-label="Mostrar contraseña">
+              <svg viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z" /><circle cx="12" cy="12" r="2.8" /></svg>
+            </button>
+            <button type="button" class="ui-boton ui-borde" id="btnGeneratePw">Generar</button>
+          </div>
+          <div class="fuerza">
+            <div class="strength-bar" aria-hidden="true"><span id="entryStrengthFill"></span></div>
+            <span class="ui-nota" id="entryStrengthText"></span>
+          </div>
+          <span class="ui-error" role="alert"></span>
+          <div class="gen-linea" id="genOptions" hidden>
+            <label class="gen-largo">
+              <span><strong id="genLengthVal">18</strong> caracteres</span>
+              <input type="range" id="genLength" min="12" max="32" value="18" />
+            </label>
+            <div class="gen-checks">
+              <label><input type="checkbox" id="genUpper" checked /> A-Z</label>
+              <label><input type="checkbox" id="genLower" checked /> a-z</label>
+              <label><input type="checkbox" id="genNumbers" checked /> 0-9</label>
+              <label><input type="checkbox" id="genSymbols" checked /> !@#$</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="campos-2">
+          <label class="ui-campo">
+            <span>Página web <span class="ui-nota">opcional</span></span>
+            <input class="ui-entrada" id="entryUrl" inputmode="url" autocapitalize="none" spellcheck="false" placeholder="ejemplo.com" />
+            <span class="ui-error" role="alert"></span>
+          </label>
+          <label class="ui-campo">
+            <span>Notas <span class="ui-nota">opcional</span></span>
+            <textarea class="ui-entrada" id="entryNotes" rows="1" placeholder="Ej. Plan familiar"></textarea>
+          </label>
+        </div>
+
+        <p class="ui-error" id="entryFormError" role="alert"></p>
+
+        <div class="modal-footer">
+          <button type="button" class="ui-boton ui-borde borrar-cuenta" id="btnDeleteEntry" hidden>Borrar</button>
+          <button type="button" class="ui-boton ui-borde" id="btnCancelEntry">Cancelar</button>
+          <button type="submit" class="ui-boton">Guardar cuenta</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="exportModal" class="ui modal-backdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="exportModalTitle">
+      <div class="modal-head">
+        <h3 id="exportModalTitle">Descargar mi copia</h3>
+        <button type="button" class="ui-boton ui-icono" id="btnCloseExport" aria-label="Cerrar">
+          <svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" /></svg>
+        </button>
+      </div>
+      <p>Se descarga <strong>todo lo tuyo</strong> en un archivo cifrado. Solo se abre con tu contraseña maestra.</p>
+      <fieldset class="copia-opciones" id="exportHintField">
+        <legend>¿Quieres que tu pista se vea al abrir la copia?</legend>
+        <label>
+          <input class="ui-oculto" type="radio" name="exportHint" value="no" checked />
+          <span class="copia-opcion">
+            <strong>No, todo oculto</strong>
+            <span class="ui-nota">Nadie ve tu nombre, tu correo ni tu pista. Es la más segura.</span>
+          </span>
+        </label>
+        <label>
+          <input class="ui-oculto" type="radio" name="exportHint" value="si" />
+          <span class="copia-opcion">
+            <strong>Sí, mostrar mi pista</strong>
+            <span class="ui-nota">Te ayuda si olvidas la contraseña, pero la lee cualquiera que tenga el archivo.</span>
+          </span>
+        </label>
+      </fieldset>
+      <div class="modal-footer">
+        <button type="button" class="ui-boton ui-borde" id="btnCancelExport">Cancelar</button>
+        <button type="button" class="ui-boton" id="btnExportOk">Descargar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="importModal" class="ui modal-backdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="importModalTitle">
+      <div class="modal-head">
+        <h3 id="importModalTitle">Recuperar una copia</h3>
+        <button type="button" class="ui-boton ui-icono" id="btnCloseImportModal" aria-label="Cerrar">
+          <svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" /></svg>
+        </button>
+      </div>
+      <form method="dialog" id="importForm" autocomplete="off" novalidate>
+        <p class="ui-nota">Archivo: <strong id="importFileName"></strong></p>
+
+        <label class="ui-campo" id="importUserField">
+          <span>Usuario donde quedará</span>
+          <input class="ui-entrada" id="importUsername" placeholder="El mismo de la copia" />
+          <span class="ui-nota">Déjalo vacío para usar el de la copia. Si ya existe aquí, te preguntamos antes de reemplazarlo.</span>
+        </label>
+
+        <label class="ui-campo">
+          <span>Contraseña maestra de esa copia</span>
+          <input class="ui-entrada" type="password" id="importPassword" required autocomplete="off" />
+          <span class="ui-nota">La que usabas el día que la descargaste.</span>
+          <span class="ui-error" role="alert"></span>
+        </label>
+
+        <p class="ui-nota" id="importHint" hidden></p>
+        <p class="ui-error" id="importError" role="alert"></p>
+
+        <div class="modal-footer">
+          <button type="button" class="ui-boton ui-borde" id="btnCancelImport">Cancelar</button>
+          <button type="submit" class="ui-boton" id="btnConfirmImport">Recuperar mis cuentas</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="csvModal" class="ui modal-backdrop" hidden>
+    <div class="modal-card modal-lg" role="dialog" aria-modal="true" aria-labelledby="csvModalTitle">
+      <div class="modal-head">
+        <h3 id="csvModalTitle">Traer mis cuentas</h3>
+        <button type="button" class="ui-boton ui-icono" id="btnCloseCsv" aria-label="Cerrar">
+          <svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" /></svg>
+        </button>
+      </div>
+
+      <div id="csvStepEdit" class="csv-step">
+        <div class="csv-caminos">
+          <div>
+            <strong>Si tienes un archivo</strong>
+            <span class="ui-nota">El CSV que te dio Chrome, Brave, la app Contraseñas o Excel. No sirven .docx ni .xlsx.</span>
+            <button type="button" class="ui-boton" id="btnCsvFile">Abrir archivo CSV / TXT</button>
+          </div>
+          <div>
+            <strong>Si tienes una tabla en Word o Excel</strong>
+            <span class="ui-nota">Cópiala, pégala en el cuadro de abajo y toca el botón.</span>
+            <button type="button" class="ui-boton ui-borde" id="btnCsvPreview">Ver vista previa</button>
+          </div>
+        </div>
+        <label class="ui-campo">
+          <span>Pega aquí tu tabla <span class="ui-nota">(títulos que reconoce: sitio, categoria, url, correo, usuario, clave, notas)</span></span>
+          <textarea class="ui-entrada mono-input" id="csvText" rows="5" spellcheck="false" autocomplete="off" placeholder="sitio,correo,usuario,clave&#10;Netflix,luis@correo.com,luis,MiClave123"></textarea>
+        </label>
+        <input type="file" id="csvFileInput" accept=".csv,.tsv,.txt,text/csv,text/plain" hidden />
+        <p class="ui-error" id="csvError" role="alert"></p>
+
+        <div id="csvPreview" class="csv-step" hidden>
+          <div class="csv-summary">
+            <strong id="csvSummary" role="status"></strong>
+            <label class="check-row"><input type="checkbox" id="csvShowPw" /> <span>Mostrar claves</span></label>
+          </div>
+          <div class="csv-table-wrap" tabindex="0" role="region" aria-label="Vista previa de cuentas">
+            <table class="csv-table">
+              <thead>
+                <tr><th><span class="ui-oculto">Importar</span></th><th>Sitio</th><th>Categoría</th><th>URL</th><th>Correo</th><th>Usuario</th><th>Clave</th><th>Notas</th></tr>
+              </thead>
+              <tbody id="csvRows"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="hint-callout is-warn">
+          Después de importar, <strong>borra el archivo original de Word/Excel</strong> y vacía la papelera: ahí tus contraseñas siguen sin cifrar.
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="ui-boton ui-borde" id="btnCancelCsv">Cancelar</button>
+          <button type="button" class="ui-boton" id="btnConfirmCsv" disabled>Importar</button>
+        </div>
+      </div>
+
+      <div id="csvStepDone" class="csv-step" hidden>
+        <p id="csvDoneText" role="status"></p>
+        <div class="hint-callout is-warn">
+          <strong>Falta un paso:</strong> borra el archivo original de Word/Excel, vacía la papelera y revisa si hay copias en la nube o en tu correo. Antes, abre algunas cuentas y descarga un respaldo cifrado.
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="ui-boton" id="btnCsvDone">Entendido</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <input type="file" id="photoFileInput" accept="image/*" hidden />
+  <div id="photoModal" class="ui modal-backdrop" hidden>
+    <div class="modal-card modal-sm foto-carta" role="dialog" aria-modal="true" aria-labelledby="photoModalTitle">
+      <div class="modal-head">
+        <h3 id="photoModalTitle">Acomoda tu foto</h3>
+        <button type="button" class="ui-boton ui-icono" id="btnClosePhoto" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" /></svg></button>
+      </div>
+      <canvas id="photoCanvas" width="640" height="640" tabindex="0" role="img" aria-label="Tu foto. Arrástrala o usa las flechas para moverla"></canvas>
+      <p class="ui-nota">Arrástrala para moverla. Lo que ves en el círculo es lo que queda.</p>
+      <label class="foto-zoom"><span>Acercar</span><input type="range" id="photoZoom" min="100" max="400" value="100" /></label>
+      <div class="modal-footer">
+        <button type="button" class="ui-boton ui-borde" id="btnPhotoCancel">Cancelar</button>
+        <button type="button" class="ui-boton" id="btnPhotoUse">Usar esta foto</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Centro de ayuda: el contenido está en js/ayuda.js -->
+  <div id="helpModal" class="ui modal-backdrop" hidden>
+    <div class="modal-card ayuda-carta" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+      <div class="ayuda-cabeza">
+        <button type="button" class="ui-boton ui-borde nav-volver" id="btnHelpBack" aria-label="Volver a todos los temas" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.500 5-7 7 7 7" /></svg></button>
+        <h2 id="helpTitle" tabindex="-1">Ayuda</h2>
+        <div class="vault-search-wrap">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.500" /><path d="m16 16 4 4" /></svg>
+          <input class="ui-entrada vault-search" type="search" id="helpSearch" placeholder="Busca: copia, borrar, Chrome..." aria-label="Buscar en la ayuda" autocomplete="off" />
+        </div>
+        <button type="button" class="ui-boton ui-icono" id="btnCloseHelp" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" /></svg></button>
+      </div>
+      <div id="helpBody" class="ayuda-cuerpo"></div>
+      <div class="ayuda-pie">
+        <span class="ui-nota" id="helpUpdated"></span>
+        <button type="button" class="acc-enlace" id="btnHelpNews">Novedades</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="confirmModal" class="ui modal-backdrop" hidden>
+    <div class="modal-card modal-sm" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+      <h3 id="confirmModalTitle">Confirmar</h3>
+      <p class="ui-nota" id="confirmModalBody"></p>
+      <div class="modal-footer">
+        <button type="button" class="ui-boton ui-borde" id="btnConfirmCancel">Cancelar</button>
+        <button type="button" class="ui-boton btn-danger-solid" id="btnConfirmOk">Eliminar</button>
+      </div>
+    </div>
+  </div>
+
+  <input type="file" id="fileImportInput" accept=".json,.vault,application/json" hidden />
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

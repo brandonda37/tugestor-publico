@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="TuGestor">
+  <defs>
+    <linearGradient id="c" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".45" stop-color="#BFC3D1"/><stop offset="1" stop-color="#6500D9"/></linearGradient>
+    <linearGradient id="m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B98AFF"/><stop offset="1" stop-color="#8B00FF"/></linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="#080711"/>
+  <g transform="translate(256 256) scale(1) translate(-256 -256)">
+    <path d="M256 48c52 34 108 50 172 52 4 158-52 290-172 364C136 390 80 258 84 100c64-2 120-18 172-52Z" fill="url(#c)"/>
+    <path d="M256 82c44 27 90 40 142 43-1 134-47 238-142 301-95-63-141-167-142-301 52-3 98-16 142-43Z" fill="#11101D" stroke="#8B00FF" stroke-width="8"/>
+    <path d="M208 236v-34c0-27 21-48 48-48s48 21 48 48v34" fill="none" stroke="url(#m)" stroke-width="22" stroke-linecap="round"/>
+    <rect x="180" y="230" width="152" height="112" rx="22" fill="url(#m)"/>
+    <circle cx="256" cy="276" r="14" fill="#080711"/><rect x="249" y="282" width="14" height="32" rx="7" fill="#080711"/>
+  </g>
+</svg>

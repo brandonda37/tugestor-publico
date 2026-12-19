@@ -1,0 +1,488 @@
+/* Lienzo: cambia estos valores y cambia todo el diseño. */
+:root {
+  color-scheme: dark;
+  --canvas-accent: #8B00FF;
+  --canvas-radius: 14px;
+  --canvas-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --canvas-bg: #080711;
+  --canvas-surface: #11101D;
+  --canvas-border: #2E2A45;
+  --canvas-text: #F4F4F6;
+  --canvas-text-muted: #BFC3D1;
+  --app-font-size: 16px;
+}
+
+/* Temas con paisaje (assets/temas). --velo: capa que asegura que el texto se lea. */
+:root[data-canvas-tema="crepusculo"] {
+  --canvas-bg: #190F30;
+  --canvas-surface: #281840;
+  --canvas-border: #543A70;
+  --canvas-text: #FFF5EE;
+  --canvas-text-muted: #F3E6EF;
+  --paisaje: url("../assets/temas/crepusculo.webp");
+  --velo: rgba(25, 15, 48, 0.32);
+}
+
+:root[data-canvas-tema="bosque"] {
+  --canvas-bg: #101C1A;
+  --canvas-surface: #1A2A26;
+  --canvas-border: #36504A;
+  --canvas-text: #E6ECE5;
+  --canvas-text-muted: #BFCDC4;
+  --paisaje: url("../assets/temas/bosque.webp");
+  --velo: rgba(14, 25, 23, 0.4);
+}
+
+:root[data-canvas-tema="dunas"] {
+  --canvas-bg: #1F1713;
+  --canvas-surface: #2E221C;
+  --canvas-border: #594336;
+  --canvas-text: #F1E7DB;
+  --canvas-text-muted: #DACABB;
+  --paisaje: url("../assets/temas/dunas.webp");
+  --velo: rgba(30, 21, 17, 0.46);
+}
+
+:root {
+  --acento-texto: #B98AFF;
+  --sobre-acento: #FFFFFF;
+  --suave: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+@supports (color: color-mix(in srgb, red, white)) {
+  :root {
+    --acento-texto: color-mix(in srgb, var(--canvas-accent) 68%, var(--canvas-text));
+  }
+}
+
+@supports (color: oklch(from #ff4d00 clamp(0, (0.62 - l) * 1000, 1) 0 0)) {
+  :root {
+    --sobre-acento: oklch(from var(--canvas-accent) clamp(0, (0.62 - l) * 1000, 1) 0 0);
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--canvas-bg);
+  color: var(--canvas-text);
+  font-family: var(--canvas-font);
+  font-size: var(--app-font-size);
+}
+
+.ui {
+  background: var(--canvas-bg);
+  color: var(--canvas-text);
+  font-family: var(--canvas-font);
+  line-height: 1.5;
+  --fallo: #F87171;
+  --bien: #34D399;
+  --aviso: #FBBF24;
+}
+
+@supports (color: color-mix(in srgb, red, white)) {
+  .ui {
+    --fallo: color-mix(in srgb, #F03A47 72%, var(--canvas-text));
+    --bien: color-mix(in srgb, #14A05A 72%, var(--canvas-text));
+    --aviso: color-mix(in srgb, #E59A00 72%, var(--canvas-text));
+  }
+}
+
+.ui,
+.ui *,
+.ui *::before,
+.ui *::after {
+  box-sizing: border-box;
+}
+
+/* Global: los modales y las vistas raíz (.acc, .aju) también deben ocultarse. */
+[hidden] {
+  display: none !important;
+}
+
+:where(.ui) :where(h1, h2, h3, h4, p, ul, ol, dl, dd, figure, fieldset) {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  list-style: none;
+}
+
+:where(.ui) :where(h1, h2, h3, h4) {
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+:where(.ui) :where(button, input, select, textarea) {
+  margin: 0;
+  color: inherit;
+  font: inherit;
+}
+
+:where(.ui) :where(button) {
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+:where(.ui) :where(a) {
+  color: inherit;
+}
+
+:where(.ui) :where(svg) {
+  flex: none;
+  width: 1.25em;
+  height: 1.25em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ui :focus-visible {
+  outline: 2px solid var(--canvas-accent);
+  outline-offset: 2px;
+}
+
+.ui [tabindex="-1"]:focus-visible {
+  outline: none;
+}
+
+.ui ::placeholder {
+  color: var(--canvas-text-muted);
+  opacity: 1;
+}
+
+.ui code {
+  overflow-wrap: anywhere;
+  font-family: var(--mono);
+  font-size: 0.9em;
+  padding: 0.1em 0.35em;
+  border-radius: 6px;
+  background: rgba(128, 128, 148, 0.16);
+}
+
+.ui-boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.15rem;
+  border: 1px solid transparent;
+  border-radius: var(--canvas-radius);
+  background: var(--canvas-accent);
+  color: var(--sobre-acento);
+  font-weight: 650;
+  line-height: 1.2;
+  text-decoration: none;
+  transition: background 180ms, border-color 180ms, transform 180ms var(--suave), opacity 180ms;
+}
+
+.ui-boton:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.ui-boton:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.ui-boton:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.ui-boton.ui-borde,
+.ui-boton.ui-icono {
+  border-color: var(--canvas-border);
+  background: var(--canvas-surface);
+  color: var(--canvas-text);
+}
+
+.ui-boton.ui-icono {
+  width: 2.6rem;
+  min-height: 2.6rem;
+  padding: 0;
+  border-color: transparent;
+  background: transparent;
+}
+
+.ui-boton:is(.ui-borde, .ui-icono):hover:not(:disabled) {
+  border-color: var(--canvas-accent);
+  background: rgba(139, 0, 255, 0.1);
+}
+
+@supports (color: color-mix(in srgb, red, transparent)) {
+  .ui-boton:is(.ui-borde, .ui-icono):hover:not(:disabled) {
+    background: color-mix(in srgb, var(--canvas-accent) 10%, var(--canvas-surface));
+  }
+}
+
+.btn-danger-solid {
+  background: #C62A36;
+  color: #FFFFFF;
+}
+
+.btn-danger-solid:hover:not(:disabled) {
+  background: #B0212D;
+  filter: none;
+}
+
+.ui-campo {
+  display: grid;
+  gap: 0.4rem;
+  min-width: 0;
+  font-weight: 600;
+  font-size: 0.94em;
+}
+
+.ui-entrada {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0.55rem 0.85rem;
+  border: 1px solid var(--canvas-border);
+  border-radius: var(--canvas-radius);
+  background: var(--canvas-surface);
+  font-size: 0.96em;
+  font-weight: 400;
+  transition: border-color 180ms;
+}
+
+@supports (color: color-mix(in srgb, red, white)) {
+  .ui-entrada {
+    border-color: color-mix(in srgb, var(--canvas-text) 28%, var(--canvas-bg));
+  }
+}
+
+.ui-entrada:focus-visible {
+  border-color: var(--canvas-accent);
+  outline-offset: 0;
+}
+
+.ui-entrada[aria-invalid="true"] {
+  border-color: var(--fallo);
+}
+
+.mono-input {
+  font-family: var(--mono);
+}
+
+.input-with-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.input-with-btn .ui-entrada {
+  flex: 1;
+}
+
+.ui-error {
+  color: var(--fallo);
+  font-size: 0.88em;
+  font-weight: 400;
+}
+
+.ui-error:empty {
+  display: none;
+}
+
+.ui-nota {
+  color: var(--canvas-text-muted);
+  font-size: 0.9em;
+  font-weight: 400;
+}
+
+.ui-oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.brand-mark {
+  display: inline-block;
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 0.28rem;
+  background: var(--canvas-accent);
+  flex: none;
+}
+
+.hint-callout {
+  padding: 0.75rem 0.95rem;
+  border-radius: calc(var(--canvas-radius) * 0.85);
+  border: 1px solid var(--canvas-border);
+  background: var(--canvas-bg);
+  font-size: 0.9em;
+  color: var(--canvas-text);
+}
+
+.hint-callout.is-warn {
+  border-color: rgba(245, 158, 11, 0.45);
+  background: rgba(245, 158, 11, 0.1);
+}
+
+.strength-bar {
+  height: 0.35rem;
+  border-radius: 999px;
+  background: var(--canvas-border);
+  overflow: hidden;
+}
+
+.strength-bar span {
+  display: block;
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: var(--fallo);
+  transition: width 220ms var(--suave), background 220ms;
+}
+
+.toast {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 120;
+  max-width: min(24rem, calc(100vw - 2rem));
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--canvas-border);
+  border-left: 3px solid var(--canvas-accent);
+  border-radius: calc(var(--canvas-radius) * 0.85);
+  background: var(--canvas-surface);
+  color: var(--canvas-text);
+  font-size: 0.9rem;
+  box-shadow: 0 18px 40px -16px rgba(0, 0, 0, 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui *,
+  .ui *::before,
+  .ui *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.arte {
+  --hondo: #1B1210;
+  display: block;
+  object-fit: cover;
+  background-color: var(--hondo);
+}
+
+@supports (color: oklch(from #ff4d00 0.2 c h)) {
+  .arte {
+    --hondo: oklch(from var(--canvas-accent) 0.2 calc(c * 0.4) h);
+  }
+}
+
+/* Avatares y foto propia: siempre cubren el círculo sin deformarse */
+.arte {
+  overflow: hidden;
+}
+
+.arte-foto {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.av-zorro {
+  background: url("../assets/avatares/zorro.webp") center / cover;
+}
+
+.av-gato {
+  background: url("../assets/avatares/gato.webp") center / cover;
+}
+
+.av-panda {
+  background: url("../assets/avatares/panda.webp") center / cover;
+}
+
+.av-oso {
+  background: url("../assets/avatares/oso.webp") center / cover;
+}
+
+.av-conejo {
+  background: url("../assets/avatares/conejo.webp") center / cover;
+}
+
+.av-koala {
+  background: url("../assets/avatares/koala.webp") center / cover;
+}
+
+.av-rana {
+  background: url("../assets/avatares/rana.webp") center / cover;
+}
+
+.av-pinguino {
+  background: url("../assets/avatares/pinguino.webp") center / cover;
+}
+
+.av-buho {
+  background: url("../assets/avatares/buho.webp") center / cover;
+}
+
+.av-leon {
+  background: url("../assets/avatares/leon.webp") center / cover;
+}
+
+/* Personajes 2D (se dibujan con ../herramientas/personajes.py) */
+.pj-gorra {
+  background: url("../assets/avatares/gorra.svg") center / cover;
+}
+
+.pj-coleta {
+  background: url("../assets/avatares/coleta.svg") center / cover;
+}
+
+.pj-rizos {
+  background: url("../assets/avatares/rizos.svg") center / cover;
+}
+
+.pj-barba {
+  background: url("../assets/avatares/barba.svg") center / cover;
+}
+
+.pj-lentes {
+  background: url("../assets/avatares/lentes.svg") center / cover;
+}
+
+.pj-audifonos {
+  background: url("../assets/avatares/audifonos.svg") center / cover;
+}
+
+.pj-abuela {
+  background: url("../assets/avatares/abuela.svg") center / cover;
+}
+
+.pj-abuelo {
+  background: url("../assets/avatares/abuelo.svg") center / cover;
+}
+
+.pj-ninja {
+  background: url("../assets/avatares/ninja.svg") center / cover;
+}
+
+.pj-heroe {
+  background: url("../assets/avatares/heroe.svg") center / cover;
+}
+
+.pj-mago {
+  background: url("../assets/avatares/mago.svg") center / cover;
+}
+
+/* Enlaces legibles sobre los paisajes */
+@supports (color: color-mix(in srgb, red, white)) {
+  :root[data-canvas-tema] {
+    --acento-texto: color-mix(in srgb, var(--canvas-accent) 42%, var(--canvas-text));
+  }
+}
